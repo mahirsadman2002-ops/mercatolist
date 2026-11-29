@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
-export const revalidate = 3600;
+// Rebuilt immediately whenever a public listing changes (see
+// lib/revalidate-listing.ts); the daily rebuild is only a safety net.
+export const revalidate = 86400;
 import { slugify, formatCurrency } from "@/lib/utils";
 import {
   BUSINESS_CATEGORIES,

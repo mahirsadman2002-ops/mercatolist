@@ -23,6 +23,7 @@ import { ReviewCard } from "@/components/profiles/ReviewCard";
 import { ReviewForm } from "@/components/forms/ReviewForm";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
+import { useSession } from "next-auth/react";
 
 interface BrokerProfileProps {
   broker: {
@@ -56,7 +57,11 @@ interface BrokerProfileProps {
   currentUserId?: string | null;
 }
 
-export function BrokerProfile({ broker, currentUserId }: BrokerProfileProps) {
+export function BrokerProfile({ broker, currentUserId: currentUserIdProp }: BrokerProfileProps) {
+  // The profile pages are cached and shared by every visitor, so who is
+  // viewing is read here in the browser rather than passed from the server.
+  const { data: session } = useSession();
+  const currentUserId = currentUserIdProp ?? session?.user?.id ?? null;
   const [activeTab, setActiveTab] = useState("active");
 
   // If the user arrives with #reviews (e.g. after signing up via "Leave a Review"),

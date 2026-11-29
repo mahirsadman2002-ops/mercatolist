@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 // The public listing page (/listings/[slug]) is served from the cache. Every
@@ -32,7 +32,7 @@ export async function revalidateListingPageById(id: string): Promise<void> {
       where: { id },
       select: { slug: true },
     });
-    revalidateListingPage(row?.slug);
+    revalidateListingEverywhere(row?.slug);
   } catch (error) {
     console.error(`[revalidate] listing ${id} lookup failed:`, error);
   }
@@ -62,4 +62,64 @@ export async function revalidateListingPagesForUser(
   userId: string
 ): Promise<void> {
   revalidateListingPage(...(await listingSlugsForUser(userId)));
+  revalidateProfilePages(userId);
+  revalidateBrowsePages();
+}
+
+// ---------------------------------------------------------------------------
+// Everything else that shows listings
+// ---------------------------------------------------------------------------
+
+/** Data-cache tag for the first page of /listings (see that page). */
+export const LISTINGS_BROWSE_TAG = "listings-browse";
+
+// Cached pages that list listings: the homepage, the SEO landing pages and the
+// advisor / seller profiles. Dynamic routes are purged as a whole — each page
+// is rebuilt the next time someone asks for it.
+const BROWSE_ROUTES = [
+  "/boroughs/[borough]",
+  "/boroughs/[borough]/[category]",
+  "/neighborhoods/[neighborhood]",
+  "/neighborhoods/[neighborhood]/[category]",
+  "/categories/[category]",
+  "/advisors/[id]",
+  "/profile/[id]",
+];
+
+/**
+ * Rebuild every cached page that lists listings. Call after any change to a
+ * listing the public can see (not for edits to a draft), and after a lister
+ * changes their public name / photo / brokerage.
+ */
+export function revalidateBrowsePages(): void {
+  try {
+    revalidatePath("/");
+    for (const route of BROWSE_ROUTES) revalidatePath(`/(public)${route}`, "page");
+    revalidateTag(LISTINGS_BROWSE_TAG, { expire: 0 });
+  } catch (error) {
+    console.error("[revalidate] browse pages failed:", error);
+  }
+}
+
+/** A public listing changed: rebuild its page and every page that lists it. */
+export function revalidateListingEverywhere(
+  ...slugs: Array<string | null | undefined>
+): void {
+  revalidateListingPage(...slugs);
+  revalidateBrowsePages();
+}
+
+/** Rebuild one person's public profile (advisor page and seller page). */
+export function revalidateProfilePages(
+  ...userIds: Array<string | null | undefined>
+): void {
+  for (const id of new Set(userIds)) {
+    if (!id) continue;
+    try {
+      revalidatePath(`/advisors/${id}`);
+      revalidatePath(`/profile/${id}`);
+    } catch (error) {
+      console.error(`[revalidate] profile ${id} failed:`, error);
+    }
+  }
 }

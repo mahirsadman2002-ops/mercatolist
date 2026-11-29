@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { calculateProfileCompleteness } from "@/lib/profile-completeness";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 // GET: List licenses for the current user
 export async function GET() {
@@ -73,6 +74,7 @@ export async function POST(request: NextRequest) {
       data: { profileCompleteness: completeness },
     });
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({ success: true, data: license }, { status: 201 });
   } catch (error) {
     console.error("POST /api/licenses error:", error);

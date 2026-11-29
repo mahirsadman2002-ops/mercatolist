@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
 import { applyAddressPrivacy } from "@/lib/address-privacy";
 import { PublicProfile } from "@/components/profiles/PublicProfile";
 import { notFound } from "next/navigation";
+
+// Cached and shared by every visitor — nothing here may read the session,
+// cookies or searchParams. Rebuilt immediately when the person edits their
+// profile, gets a review, or one of their listings changes (see
+// lib/revalidate-listing.ts); hourly is the safety net.
+export const revalidate = 3600;
+
+// Build each profile on its first visit (this is what opts the route into caching).
+export async function generateStaticParams() {
+  return [];
+}
 
 interface UserProfilePageProps {
   params: Promise<{ id: string }>;
@@ -117,13 +127,10 @@ export default async function UserProfilePage({
     })),
   };
 
-  const session = await auth();
-
   return (
     <div className="container mx-auto px-4 py-8">
       <PublicProfile
         profile={profileData}
-        currentUserId={session?.user?.id || null}
       />
     </div>
   );

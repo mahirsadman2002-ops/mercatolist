@@ -5,6 +5,7 @@ import { reviewFormSchema } from "@/lib/validations";
 import { publicReview } from "@/lib/public-review";
 import { rateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { requireVerifiedEmail } from "@/lib/require-verified";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 export async function GET(
   request: NextRequest,
@@ -154,6 +155,7 @@ export async function POST(
       },
     });
 
+    revalidateProfilePages(id);
     return NextResponse.json(
       { success: true, data: review },
       { status: 201 }

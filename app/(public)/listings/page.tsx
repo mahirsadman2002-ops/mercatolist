@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { LISTINGS_BROWSE_TAG } from "@/lib/revalidate-listing";
 import { applyAddressPrivacyToList } from "@/lib/address-privacy";
 import ListingsClient from "./ListingsClient";
 
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
 
 const DEFAULT_LIMIT = 20;
 
-async function getDefaultFirstPage() {
+async function loadDefaultFirstPage() {
   try {
     const [listings, total] = await Promise.all([
       prisma.businessListing.findMany({
@@ -66,6 +68,24 @@ async function getDefaultFirstPage() {
         totalPages: Math.ceil(total / DEFAULT_LIMIT),
       },
     };
+  } catch (e) {
+    // Rethrow so a failed load is never stored in the cache.
+    throw e;
+  }
+}
+
+// The default view is the same for every visitor, so its data is cached
+// rather than queried on each request. Purged immediately whenever a public
+// listing changes (revalidateBrowsePages); 5 minutes is the safety net.
+const getCachedDefaultFirstPage = unstable_cache(
+  loadDefaultFirstPage,
+  ["listings-default-first-page"],
+  { revalidate: 300, tags: [LISTINGS_BROWSE_TAG] }
+);
+
+async function getDefaultFirstPage() {
+  try {
+    return await getCachedDefaultFirstPage();
   } catch (e) {
     // Never let a DB hiccup break the page — the client falls back to
     // fetching from /api/listings as it always did.

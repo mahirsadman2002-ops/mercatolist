@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 // PUT: Verify a license (admin only)
 export async function PUT(
@@ -29,6 +30,7 @@ export async function PUT(
       },
     });
 
+    revalidateProfilePages(existing.userId);
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error("PUT /api/admin/licenses/[id] error:", error);
@@ -72,6 +74,7 @@ export async function DELETE(
       });
     }
 
+    revalidateProfilePages(existing.userId);
     return NextResponse.json({ success: true, data: null });
   } catch (error) {
     console.error("DELETE /api/admin/licenses/[id] error:", error);

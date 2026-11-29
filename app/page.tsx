@@ -107,6 +107,11 @@ const BOROUGH_DATA = [
   },
 ];
 
+// Cached, and rebuilt immediately whenever a public listing changes (see
+// lib/revalidate-listing.ts). Without a revalidate window this page was frozen
+// at deploy time; hourly keeps the "most viewed" ordering reasonably current.
+export const revalidate = 3600;
+
 // ---------------------------------------------------------------------------
 // Data fetching (server component)
 // ---------------------------------------------------------------------------

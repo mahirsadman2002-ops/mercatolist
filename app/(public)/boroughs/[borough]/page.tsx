@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowRight, MapPin, Store, Tag } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
-export const revalidate = 3600;
+// Rebuilt immediately whenever a public listing changes (see
+// lib/revalidate-listing.ts); the daily rebuild is only a safety net.
+export const revalidate = 86400;
 import { slugify } from "@/lib/utils";
 import { BOROUGHS, NEIGHBORHOODS } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";

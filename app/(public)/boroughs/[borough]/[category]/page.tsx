@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { slugify, formatCurrency } from "@/lib/utils";
 
-export const revalidate = 3600;
+// Rebuilt immediately whenever a public listing changes (see
+// lib/revalidate-listing.ts); the daily rebuild is only a safety net.
+export const revalidate = 86400;
 import {
   BUSINESS_CATEGORIES,
   BOROUGHS,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { reviewResponseSchema } from "@/lib/validations";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 export async function POST(
   request: NextRequest,
@@ -57,6 +58,7 @@ export async function POST(
       },
     });
 
+    revalidateProfilePages(id);
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     if (error instanceof Error && error.name === "ZodError") {

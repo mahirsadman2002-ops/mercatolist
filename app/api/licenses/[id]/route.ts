@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { calculateProfileCompleteness } from "@/lib/profile-completeness";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 // PUT: Update a license (only if owned by current user)
 export async function PUT(
@@ -73,6 +74,7 @@ export async function PUT(
       },
     });
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error("PUT /api/licenses/[id] error:", error);
@@ -125,6 +127,7 @@ export async function DELETE(
       data: { profileCompleteness: completeness },
     });
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({ success: true, data: null });
   } catch (error) {
     console.error("DELETE /api/licenses/[id] error:", error);

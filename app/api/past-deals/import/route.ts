@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 interface ImportDeal {
   businessName?: string;
@@ -111,6 +112,7 @@ export async function POST(request: NextRequest) {
       importedCount = result.count;
     }
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({
       success: true,
       data: {

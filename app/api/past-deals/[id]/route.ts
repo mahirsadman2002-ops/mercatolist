@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 // PUT: Update a past deal (only if owned by current user)
 export async function PUT(
@@ -49,6 +50,7 @@ export async function PUT(
       },
     });
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error("PUT /api/past-deals/[id] error:", error);
@@ -85,6 +87,7 @@ export async function DELETE(
 
     await prisma.pastDeal.delete({ where: { id } });
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({ success: true, data: null });
   } catch (error) {
     console.error("DELETE /api/past-deals/[id] error:", error);

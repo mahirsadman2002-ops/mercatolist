@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { revokeAppleToken } from "@/lib/apple";
-import { listingSlugsForUser, revalidateListingPage } from "@/lib/revalidate-listing";
+import {
+  listingSlugsForUser,
+  revalidateBrowsePages,
+  revalidateListingPage,
+  revalidateProfilePages,
+} from "@/lib/revalidate-listing";
 
 /**
  * Delete a user's account.
@@ -35,6 +40,8 @@ export async function deleteUserAccount(userId: string): Promise<"deleted" | "an
   try {
     await prisma.user.delete({ where: { id: userId } });
     revalidateListingPage(...listingSlugs);
+    revalidateProfilePages(userId);
+    revalidateBrowsePages();
     return "deleted";
   } catch (error) {
     // P2003 / P2014: blocked by a foreign key — fall through and anonymize.
@@ -125,5 +132,7 @@ export async function deleteUserAccount(userId: string): Promise<"deleted" | "an
   await prisma.$executeRaw`UPDATE "User" SET "buyBox" = NULL WHERE id = ${userId}`;
 
   revalidateListingPage(...listingSlugs);
+  revalidateProfilePages(userId);
+  revalidateBrowsePages();
   return "anonymized";
 }

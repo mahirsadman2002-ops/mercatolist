@@ -4,7 +4,10 @@ import { auth } from "@/lib/auth";
 import { uniqueListingSlug } from "@/lib/listing-slug";
 import { applyAddressPrivacy } from "@/lib/address-privacy";
 import { listingDraftSchema } from "@/lib/validations";
-import { revalidateListingPage } from "@/lib/revalidate-listing";
+import {
+  revalidateBrowsePages,
+  revalidateListingPage,
+} from "@/lib/revalidate-listing";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -256,6 +259,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     // Rebuild the cached public page now (old slug too, if a draft was renamed).
     revalidateListingPage(listing.slug, updated.slug);
+    // Pages that list it (home, landing pages, profiles) — drafts aren't on any.
+    if (updated.status !== "DRAFT") revalidateBrowsePages();
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
@@ -309,6 +314,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       data: { deletedAt: new Date() },
     });
     revalidateListingPage(listing.slug);
+    if (listing.status !== "DRAFT") revalidateBrowsePages();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting listing:", error);

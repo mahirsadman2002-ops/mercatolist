@@ -1,10 +1,20 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
 import { applyAddressPrivacy } from "@/lib/address-privacy";
 import { BrokerProfile } from "@/components/profiles/BrokerProfile";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+
+// Cached and shared by every visitor — nothing here may read the session,
+// cookies or searchParams. Rebuilt immediately when the person edits their
+// profile, gets a review, or one of their listings changes (see
+// lib/revalidate-listing.ts); hourly is the safety net.
+export const revalidate = 3600;
+
+// Build each profile on its first visit (this is what opts the route into caching).
+export async function generateStaticParams() {
+  return [];
+}
 
 interface AdvisorProfilePageProps {
   params: Promise<{ id: string }>;
@@ -56,7 +66,6 @@ export default async function AdvisorProfilePage({
   params,
 }: AdvisorProfilePageProps) {
   const { id } = await params;
-  const session = await auth();
 
   const advisor = await prisma.user.findUnique({
     where: { id, role: "BROKER" },
@@ -364,7 +373,6 @@ export default async function AdvisorProfilePage({
 
       <BrokerProfile
         broker={advisorData}
-        currentUserId={session?.user?.id || null}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { transactionReviewDecisionSchema } from "@/lib/validations";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 interface Params {
   params: Promise<{ reviewId: string }>;
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest, { params }: Params) {
           transactionReviewedAt: new Date(),
         },
       });
+      revalidateProfilePages(review.broker.id);
       return NextResponse.json({ success: true, data: updated });
     }
 
@@ -93,6 +95,7 @@ export async function POST(request: NextRequest, { params }: Params) {
       },
     });
 
+    revalidateProfilePages(review.broker.id);
     return NextResponse.json({
       success: true,
       data: { review: updated, pastDeal },

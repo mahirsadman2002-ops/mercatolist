@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateProfilePages } from "@/lib/revalidate-listing";
 
 // GET: List past deals for the current user
 export async function GET() {
@@ -63,6 +64,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    revalidateProfilePages(session.user.id);
     return NextResponse.json({ success: true, data: deal }, { status: 201 });
   } catch (error) {
     console.error("POST /api/past-deals error:", error);

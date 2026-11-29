@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { formatCurrency } from "@/lib/utils";
+import { useSession } from "next-auth/react";
 
 interface PublicProfileProps {
   profile: {
@@ -32,7 +33,11 @@ function formatBorough(borough: string): string {
     .join(" ");
 }
 
-export function PublicProfile({ profile, currentUserId }: PublicProfileProps) {
+export function PublicProfile({ profile, currentUserId: currentUserIdProp }: PublicProfileProps) {
+  // The profile pages are cached and shared by every visitor, so who is
+  // viewing is read here in the browser rather than passed from the server.
+  const { data: session } = useSession();
+  const currentUserId = currentUserIdProp ?? session?.user?.id ?? null;
   const isOwnProfile = !!currentUserId && currentUserId === profile.id;
   const hasAnyListings =
     profile.activeListings.length > 0 ||

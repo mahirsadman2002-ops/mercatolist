@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireCron } from "@/lib/cron-auth";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
@@ -33,6 +34,9 @@ async function handler(request: Request) {
         where: { id: post.id },
         data: { status: "PUBLISHED", publishedAt: new Date() },
       });
+      // Blog pages are cached — show the new post right away.
+      revalidatePath(`/blog/${post.slug}`);
+      revalidatePath("/blog");
       published++;
 
       const slides = (post.carouselPoints as Slide[] | null) ?? [];

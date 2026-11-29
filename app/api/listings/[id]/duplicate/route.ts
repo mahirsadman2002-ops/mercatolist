@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { generateShareToken } from "@/lib/utils";
 import { uniqueListingSlug } from "@/lib/listing-slug";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 export async function POST(
   request: NextRequest,
@@ -91,6 +92,7 @@ export async function POST(
       },
       include: { photos: true },
     });
+    revalidateListingPage(duplicate.slug);
 
     return NextResponse.json(
       { success: true, data: duplicate },

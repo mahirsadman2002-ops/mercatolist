@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { blogPostUpdateSchema } from "@/lib/validations";
@@ -98,6 +99,10 @@ export async function PUT(
       where: { id },
       data: updateData as any,
     });
+    // Blog pages are cached — rebuild this post (old URL too if it was renamed).
+    revalidatePath(`/blog/${existing.slug}`);
+    revalidatePath(`/blog/${updatedPost.slug}`);
+    revalidatePath("/blog");
 
     return NextResponse.json({
       success: true,
@@ -131,6 +136,8 @@ export async function DELETE(
     }
 
     await prisma.blogPost.delete({ where: { id } });
+    revalidatePath(`/blog/${existing.slug}`);
+    revalidatePath("/blog");
 
     return NextResponse.json({
       success: true,

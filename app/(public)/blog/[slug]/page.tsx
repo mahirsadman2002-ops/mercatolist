@@ -5,6 +5,14 @@ import { BlogPostClient } from "./BlogPostClient";
 
 export const revalidate = 3600;
 
+// Without this the route is rendered on every request and `revalidate` above
+// does nothing. An empty list means: build each post on its first visit, then
+// serve it from the cache. Edits and publishes rebuild it immediately (see the
+// revalidatePath calls in the blog admin routes and the publish cron).
+export async function generateStaticParams() {
+  return [];
+}
+
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }

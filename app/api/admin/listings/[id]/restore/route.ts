@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { revalidateListingPageById } from "@/lib/revalidate-listing";
 
 // POST: Restore a soft-deleted listing (admin only). Uses updateMany so it can
 // target a row the global read filter hides from findUnique — it flips
@@ -26,6 +27,8 @@ export async function POST(
         { status: 404 }
       );
     }
+
+    await revalidateListingPageById(id);
 
     return NextResponse.json({ success: true, data: { id } });
   } catch (error) {

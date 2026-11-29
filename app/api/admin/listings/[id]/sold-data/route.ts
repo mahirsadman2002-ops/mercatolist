@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 // PUT: Add sold price and date
 export async function PUT(
@@ -58,6 +59,7 @@ export async function PUT(
         status: "SOLD",
       },
     });
+    revalidateListingPage(updated.slug);
 
     return NextResponse.json({
       success: true,

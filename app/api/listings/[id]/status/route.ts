@@ -5,6 +5,7 @@ import { statusChangeSchema, getMissingListingFields } from "@/lib/validations";
 import { requireVerifiedEmail } from "@/lib/require-verified";
 import { validateNycLocation } from "@/lib/nyc-geo";
 import { sendInstantSearchAlerts } from "@/lib/instant-search-alerts";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 export async function PUT(
   request: NextRequest,
@@ -120,6 +121,7 @@ export async function PUT(
       where: { id },
       data: updateData,
     });
+    revalidateListingPage(updated.slug);
 
     // Log the status change
     await prisma.listingStatusLog.create({

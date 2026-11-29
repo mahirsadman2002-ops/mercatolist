@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef, type FormEvent } from "react"
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { SendEmailDialog } from "@/components/email/SendEmailDialog";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Eye,
   Heart,
@@ -753,7 +753,6 @@ export function ListingContactSidebar({
 }: ListingContactSidebarProps) {
   const { data: session } = useSession();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isSaved, setIsSaved] = useState(initialIsSaved);
   const [isSaving, setIsSaving] = useState(false);
   const [hasExistingConversation, setHasExistingConversation] = useState(false);
@@ -843,7 +842,11 @@ export function ListingContactSidebar({
   // Auto-action from URL params (runs once on mount)
   useEffect(() => {
     if (autoActionExecuted.current) return;
-    const autoAction = searchParams.get("autoAction");
+    // Read straight from the URL rather than useSearchParams(): that hook
+    // would force this whole sidebar out of the cached listing page's HTML.
+    const autoAction = new URLSearchParams(window.location.search).get(
+      "autoAction"
+    );
     if (!autoAction || !currentUser?.id) return;
 
     autoActionExecuted.current = true;
@@ -879,7 +882,7 @@ export function ListingContactSidebar({
       setEmailDialogOpen(true);
       cleanUrl();
     }
-  }, [searchParams, currentUser?.id, listing.slug, listing.id, router]);
+  }, [currentUser?.id, listing.slug, listing.id, router]);
 
   // ---- Save / Unsave ----
   const handleToggleSave = useCallback(async () => {

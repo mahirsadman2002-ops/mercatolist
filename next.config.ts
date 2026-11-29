@@ -51,6 +51,30 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async rewrites() {
+    return {
+      // /listings/[slug] is a cached page shared by every visitor. Requests
+      // that need a per-viewer render keep their URL but are served by the
+      // uncached /listings/[slug]/preview route instead:
+      //  - ?token=…         private share links
+      //  - ?collectionId=…  "viewing from collection" bar with prev/next
+      // beforeFiles so these win over the cached page.
+      beforeFiles: [
+        {
+          source: "/listings/:slug",
+          has: [{ type: "query", key: "token" }],
+          destination: "/listings/:slug/preview",
+        },
+        {
+          source: "/listings/:slug",
+          has: [{ type: "query", key: "collectionId" }],
+          destination: "/listings/:slug/preview",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
       {

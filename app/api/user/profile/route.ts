@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { profileUpdateSchema } from "@/lib/validations";
 import { calculateProfileCompleteness } from "@/lib/profile-completeness";
+import { revalidateListingPagesForUser } from "@/lib/revalidate-listing";
 
 export async function GET() {
   try {
@@ -165,6 +166,9 @@ export async function PUT(request: NextRequest) {
         (updated as Record<string, unknown>).profileCompleteness = completeness;
       }
     }
+
+    // Their name, photo and phone appear on their listings' cached pages.
+    await revalidateListingPagesForUser(session.user.id);
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { uniqueListingSlug } from "@/lib/listing-slug";
 import { applyAddressPrivacy } from "@/lib/address-privacy";
 import { listingDraftSchema } from "@/lib/validations";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -253,6 +254,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       include: { photos: { orderBy: { order: "asc" } } },
     });
 
+    // Rebuild the cached public page now (old slug too, if a draft was renamed).
+    revalidateListingPage(listing.slug, updated.slug);
+
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error("Error updating listing:", error);
@@ -304,6 +308,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       where: { id },
       data: { deletedAt: new Date() },
     });
+    revalidateListingPage(listing.slug);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting listing:", error);

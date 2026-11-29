@@ -397,8 +397,16 @@ function InquiriesPageContent() {
 
   // Poll for updates every 30s
   useEffect(() => {
-    const interval = setInterval(fetchInquiries, 30000);
-    return () => clearInterval(interval);
+    // Background tabs don't poll; they catch up when shown again.
+    const tick = () => {
+      if (document.visibilityState === "visible") fetchInquiries();
+    };
+    const interval = setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, [fetchInquiries]);
 
   // Mark selected inquiry as read

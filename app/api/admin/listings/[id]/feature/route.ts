@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { revalidateListingPageById } from "@/lib/revalidate-listing";
 
 // PUT: Toggle featured status
 export async function PUT(
@@ -33,6 +34,7 @@ export async function PUT(
       where: { id },
       data: { isFeatured: newValue },
     });
+    await revalidateListingPageById(id);
 
     return NextResponse.json({
       success: true,

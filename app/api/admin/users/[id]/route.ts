@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { deleteUserAccount } from "@/lib/delete-account";
+import { revalidateListingPagesForUser } from "@/lib/revalidate-listing";
 
 // PATCH: admin edits limited user fields (currently the profile photo, e.g.
 // setting an avatar on a broker's behalf).
@@ -55,6 +56,7 @@ export async function PATCH(
       data,
       select: { id: true, avatarUrl: true },
     });
+    await revalidateListingPagesForUser(id);
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

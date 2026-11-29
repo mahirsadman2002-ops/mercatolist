@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { adminListingUpdateSchema } from "@/lib/validations";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 // PUT: Update listing fields
 export async function PUT(
@@ -49,6 +50,7 @@ export async function PUT(
       where: { id },
       data: updateData,
     });
+    revalidateListingPage(updated.slug);
 
     return NextResponse.json({
       success: true,
@@ -99,6 +101,7 @@ export async function DELETE(
       where: { id },
       data: { deletedAt: new Date() },
     });
+    revalidateListingPage(existing.slug);
 
     return NextResponse.json({
       success: true,

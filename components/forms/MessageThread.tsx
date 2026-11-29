@@ -114,8 +114,16 @@ export function MessageThread({
 
   // Polling
   useEffect(() => {
-    const interval = setInterval(fetchMessages, pollInterval);
-    return () => clearInterval(interval);
+    // Background tabs don't poll; they catch up when shown again.
+    const tick = () => {
+      if (document.visibilityState === "visible") fetchMessages();
+    };
+    const interval = setInterval(tick, pollInterval);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, [fetchMessages, pollInterval]);
 
   // Scroll to bottom on new messages

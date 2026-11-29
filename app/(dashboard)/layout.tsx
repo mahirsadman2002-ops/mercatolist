@@ -68,10 +68,16 @@ export default function DashboardLayout({
   useEffect(() => {
     if (status !== "authenticated") return;
     fetchBadges();
-    const interval = setInterval(fetchBadges, 30000);
+    // Background tabs don't poll; they catch up the moment they're shown again.
+    const tick = () => {
+      if (document.visibilityState === "visible") fetchBadges();
+    };
+    const interval = setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", tick);
     window.addEventListener(BADGE_REFRESH_EVENT, fetchBadges);
     return () => {
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
       window.removeEventListener(BADGE_REFRESH_EVENT, fetchBadges);
     };
   }, [status, fetchBadges]);

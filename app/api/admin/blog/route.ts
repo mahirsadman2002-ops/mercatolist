@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { blogPostCreateSchema } from "@/lib/validations";
@@ -106,6 +107,8 @@ export async function POST(request: NextRequest) {
     const post = await prisma.blogPost.create({
       data: postData as any,
     });
+    revalidatePath(`/blog/${post.slug}`);
+    revalidatePath("/blog");
 
     return NextResponse.json(
       { success: true, data: post },

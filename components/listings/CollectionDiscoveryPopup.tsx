@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { FolderOpen } from "lucide-react";
 
 import {
@@ -24,7 +25,6 @@ const MOBILE_BREAKPOINT = 768;
 // ── Props ────────────────────────────────────────────────────────────
 
 interface CollectionDiscoveryPopupProps {
-  isLoggedIn: boolean;
   hasCollections: boolean;
   listingSlug: string;
 }
@@ -61,11 +61,14 @@ function shouldShowPopup(hasCollections: boolean): boolean {
 // ── Component ────────────────────────────────────────────────────────
 
 export function CollectionDiscoveryPopup({
-  isLoggedIn,
   hasCollections,
   listingSlug,
 }: CollectionDiscoveryPopupProps) {
   const router = useRouter();
+  // Read on the client: the listing page is cached and shared by every
+  // visitor, so it can't know who is signed in when it renders.
+  const { status } = useSession();
+  const isLoggedIn = status === "authenticated";
   const [open, setOpen] = useState(false);
 
   useEffect(() => {

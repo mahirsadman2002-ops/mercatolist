@@ -7,6 +7,7 @@ import { sendClaimEmail } from "@/lib/claim";
 import { findOrCreateManagedUser } from "@/lib/create-managed-user";
 import { validateNycLocation, boroughCenter } from "@/lib/nyc-geo";
 import { geocodeAddress } from "@/lib/mapbox";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 export type SellerInput = {
   email?: string;
@@ -263,6 +264,7 @@ export async function createListingForSeller(
     data,
     select: { id: true, slug: true, title: true },
   });
+  revalidateListingPage(created.slug);
 
   // Nudge the owner to claim their account (best-effort — never blocks creation).
   // New account → "created"; existing unclaimed managed account → "listing".

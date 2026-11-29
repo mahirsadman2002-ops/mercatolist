@@ -10,6 +10,7 @@ import { applyAddressPrivacyToList } from "@/lib/address-privacy";
 import { rateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { requireVerifiedEmail } from "@/lib/require-verified";
 import { validateNycLocation } from "@/lib/nyc-geo";
+import { revalidateListingPage } from "@/lib/revalidate-listing";
 
 export async function GET(request: NextRequest) {
   try {
@@ -356,6 +357,8 @@ export async function POST(request: NextRequest) {
       },
       include: { photos: true },
     });
+    // Clears a cached "not found" if this URL was requested before it existed.
+    revalidateListingPage(listing.slug);
 
     // Instant alerts for matching saved searches — runs after the response.
     if (!isDraft) {

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { revokeAppleToken } from "@/lib/apple";
+import { listingSlugsForUser, revalidateListingPage } from "@/lib/revalidate-listing";
 
 /**
  * Delete a user's account.
@@ -27,8 +28,13 @@ export async function deleteUserAccount(userId: string): Promise<"deleted" | "an
     if (link.refresh_token) await revokeAppleToken(link.refresh_token);
   }
 
+  // Their listing pages are cached — collect them now, while the listings
+  // still point at this user, and rebuild them once the account is gone.
+  const listingSlugs = await listingSlugsForUser(userId);
+
   try {
     await prisma.user.delete({ where: { id: userId } });
+    revalidateListingPage(...listingSlugs);
     return "deleted";
   } catch (error) {
     // P2003 / P2014: blocked by a foreign key — fall through and anonymize.
@@ -118,5 +124,6 @@ export async function deleteUserAccount(userId: string): Promise<"deleted" | "an
   // buyBox is Json?: clear it separately (Prisma needs the JsonNull sentinel).
   await prisma.$executeRaw`UPDATE "User" SET "buyBox" = NULL WHERE id = ${userId}`;
 
+  revalidateListingPage(...listingSlugs);
   return "anonymized";
 }

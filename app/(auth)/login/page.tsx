@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -44,8 +44,24 @@ function LoginPageContent() {
   const searchParams = useSearchParams();
   // Sanitize to a same-origin path — never trust ?callbackUrl= for redirects
   // (open-redirect / phishing guard).
-  const callbackUrl = safeInternalPath(searchParams.get("callbackUrl"));
   const error = searchParams.get("error");
+  const [callbackUrl, setCallbackUrl] = useState(() =>
+    safeInternalPath(searchParams.get("callbackUrl"))
+  );
+  // Google sign-in started from the iOS app (/mobile-signin) and was refused:
+  // Auth.js sends the person here without the callback, so pick the app
+  // hand-off back up and let a password sign-in still finish in the app.
+  useEffect(() => {
+    if (!error) return;
+    try {
+      const handoff = sessionStorage.getItem("ml_mobile_handoff");
+      if (handoff?.startsWith("/api/mobile/auth/handoff?")) {
+        setCallbackUrl(safeInternalPath(handoff));
+      }
+    } catch {
+      // Storage unavailable — keep the normal destination.
+    }
+  }, [error]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,7 +69,13 @@ function LoginPageContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [isOAuthLoading, setIsOAuthLoading] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(
-    error === "CredentialsSignin" ? "Invalid email or password" : null
+    error === "CredentialsSignin"
+      ? "Invalid email or password"
+      : error === "OAuthAccountNotLinked"
+        ? "That email already has an account that signs in with a password. Sign in with your email and password below."
+        : error
+          ? "Sign-in didn't complete. Please try again."
+          : null
   );
 
   const handleCredentialsLogin = async (e: React.FormEvent) => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { applyAddressPrivacyToList } from "@/lib/address-privacy";
 import { publicReview } from "@/lib/public-review";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 
 export async function GET(
   request: NextRequest,
@@ -163,7 +164,7 @@ export async function GET(
         licenses: advisor.licenses,
         pastDeals,
       },
-    });
+    }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error("Error fetching advisor:", error);
     return NextResponse.json(

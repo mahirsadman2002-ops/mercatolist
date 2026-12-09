@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
         total,
         totalPages: Math.ceil(total / limit),
       },
-    });
+    }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error("Error fetching blog posts:", error);
     return NextResponse.json(

@@ -284,7 +284,15 @@ export const profileUpdateSchema = z.object({
   displayName: z.string().max(100).optional().nullable(),
   phone: z.string().max(20).optional().nullable(),
   bio: z.string().max(1000).optional().nullable(),
-  avatarUrl: z.string().url().optional().nullable().or(z.literal("")),
+  // http(s) only: a base64 data: URL would be stored in the row and sent with
+  // every advisor list / profile response (one 3 MB photo did exactly that).
+  avatarUrl: z
+    .string()
+    .url()
+    .refine((u) => /^https?:\/\//i.test(u), "Please upload the photo again")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
   ownedBusiness: z.string().max(2000).optional().nullable(),
   buyBox: z
     .object({

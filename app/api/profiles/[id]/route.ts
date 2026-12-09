@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { applyAddressPrivacyToList } from "@/lib/address-privacy";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 
 export async function GET(
   request: NextRequest,
@@ -75,7 +76,7 @@ export async function GET(
           underContractListings as any
         ),
       },
-    });
+    }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error("Error fetching profile:", error);
     return NextResponse.json(

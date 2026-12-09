@@ -8,6 +8,7 @@ import { uniqueListingSlug } from "@/lib/listing-slug";
 import { Prisma } from "@prisma/client";
 import { applyAddressPrivacyToList } from "@/lib/address-privacy";
 import { rateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 import { requireVerifiedEmail } from "@/lib/require-verified";
 import { validateNycLocation } from "@/lib/nyc-geo";
 import {
@@ -244,6 +245,10 @@ export async function GET(request: NextRequest) {
         total,
         totalPages: Math.ceil(total / limit),
       },
+    }, {
+      // Plain browsing (and later pages) is the same for everyone, so the CDN
+      // may serve it. A logged search must reach the function every time.
+      headers: page === 1 && hasSearchIntent ? undefined : PUBLIC_CACHE_HEADERS,
     });
   } catch (error) {
     console.error("Error fetching listings:", error);

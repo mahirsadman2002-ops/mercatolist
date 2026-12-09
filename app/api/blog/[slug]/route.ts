@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 
 export async function GET(
   _request: Request,
@@ -40,7 +41,7 @@ export async function GET(
     return NextResponse.json({
       success: true,
       data: serializedPost,
-    });
+    }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error("Error fetching blog post:", error);
     return NextResponse.json(

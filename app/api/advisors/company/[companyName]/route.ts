@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 
 export async function GET(
   request: NextRequest,
@@ -68,7 +69,7 @@ export async function GET(
     return NextResponse.json({
       success: true,
       data: results,
-    });
+    }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error("Error fetching company advisors:", error);
     return NextResponse.json(

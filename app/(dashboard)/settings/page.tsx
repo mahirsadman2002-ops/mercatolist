@@ -383,23 +383,19 @@ export default function SettingsPage() {
       const presignJson = await presignRes.json();
 
       if (!presignJson.success) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const dataUrl = e.target?.result as string;
-          setAvatarPreview(dataUrl);
-          setAvatarUrl(dataUrl);
-        };
-        reader.readAsDataURL(file);
-        toast.info("Avatar preview set. Upload service unavailable.");
+        // Never fall back to saving the image itself (a data: URL) in the
+        // profile: it bloats every response that includes the avatar.
+        toast.error(presignJson.error || "Couldn't upload the photo. Please try again.");
         return;
       }
 
       const { url, key } = presignJson.data;
-      await fetch(url, {
+      const put = await fetch(url, {
         method: "PUT",
         headers: { "Content-Type": file.type },
         body: file,
       });
+      if (!put.ok) throw new Error("upload failed");
 
       const bucketUrl = url.split("?")[0];
       const originalUrl = bucketUrl.includes(key)
@@ -427,14 +423,7 @@ export default function SettingsPage() {
       setAvatarPreview(finalUrl);
       toast.success("Photo uploaded");
     } catch {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        setAvatarPreview(dataUrl);
-        setAvatarUrl(dataUrl);
-      };
-      reader.readAsDataURL(file);
-      toast.info("Using local preview. Save to apply changes.");
+      toast.error("Couldn't upload the photo. Please try again.");
     } finally {
       setUploadingAvatar(false);
     }

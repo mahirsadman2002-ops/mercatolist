@@ -6,6 +6,7 @@ import { publicReview } from "@/lib/public-review";
 import { rateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { requireVerifiedEmail } from "@/lib/require-verified";
 import { revalidateProfilePages } from "@/lib/revalidate-listing";
+import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
 
 export async function GET(
   request: NextRequest,
@@ -47,7 +48,7 @@ export async function GET(
         total,
         totalPages: Math.ceil(total / limit),
       },
-    });
+    }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error("Error fetching reviews:", error);
     return NextResponse.json(

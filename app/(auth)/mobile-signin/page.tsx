@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MOBILE_HANDOFF_COOKIE } from "@/lib/mobile-handoff";
 
 // Entry point for "Continue with Google" in the iOS app. The app opens this
 // page in the system sign-in sheet; it goes straight to Google (no stop on the
@@ -36,6 +37,12 @@ function MobileSignInContent() {
       sessionStorage.setItem(MOBILE_HANDOFF_KEY, callbackUrl);
     } catch {
       // Storage unavailable: the fallback on /login just won't apply.
+    }
+    // Lets the server tell that the session about to be created came from
+    // this hand-off, so the app isn't asked to confirm the account twice.
+    const challenge = new URLSearchParams(callbackUrl.split("?")[1] ?? "").get("challenge");
+    if (challenge && /^[A-Za-z0-9_-]{43}$/.test(challenge)) {
+      document.cookie = `${MOBILE_HANDOFF_COOKIE}=${challenge}; Max-Age=600; Path=/; SameSite=Lax; Secure`;
     }
     signIn("google", { callbackUrl }, { prompt: "select_account" }).catch(() =>
       setFailed(true)

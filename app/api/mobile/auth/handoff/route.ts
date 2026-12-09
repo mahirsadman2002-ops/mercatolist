@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { encode } from "next-auth/jwt";
+import { decode, encode } from "next-auth/jwt";
 import { auth } from "@/lib/auth";
-import { authSecret, HANDOFF_SALT } from "@/lib/mobile-session";
+import { MOBILE_HANDOFF_COOKIE, MOBILE_HANDOFF_FRESH_MS } from "@/lib/mobile-handoff";
+import { authSecret, HANDOFF_SALT, sessionCookieName } from "@/lib/mobile-session";
 
 // Step 1 of native-app sign-in via the website (used for Google accounts,
 // which have no password the app could post to /api/mobile/auth/login).
@@ -9,8 +10,12 @@ import { authSecret, HANDOFF_SALT } from "@/lib/mobile-session";
 // The app opens /login?callbackUrl=/api/mobile/auth/handoff?... in the system
 // auth sheet. Once the browser has a web session:
 //   GET  shows a confirmation page naming the account ("Sign in to the
-//        MercatoList app as …?"). Nothing is issued on GET, so a link someone
-//        tricks a signed-in user into opening can't mint anything.
+//        MercatoList app as …?"). A link someone tricks an already signed-in
+//        user into opening therefore can't mint anything.
+//        The one exception: the person signed in moments ago *through this
+//        very hand-off* (they picked the account in the sign-in sheet the app
+//        opened). Then the page would only repeat what they just did, so the
+//        code is issued straight away — see `justSignedInForThis`.
 //   POST (the Continue button, same-origin only) redirects into the app with a
 //        short-lived code. The code is useless without the PKCE verifier that
 //        never left the app; /api/mobile/auth/exchange checks both.
@@ -33,6 +38,43 @@ const bad = () =>
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// True when the browser's session was created, within the last couple of
+// minutes, by a sign-in that /mobile-signin started for this same challenge.
+// (lib/auth.ts copies the page's cookie onto the session at sign-in.) A
+// session from ordinary web use never qualifies.
+async function justSignedInForThis(request: NextRequest, challenge: string): Promise<boolean> {
+  try {
+    const cookieName = sessionCookieName(request);
+    const raw = request.cookies.get(cookieName)?.value;
+    if (!raw) return false;
+    const token = await decode({ token: raw, secret: authSecret(), salt: cookieName });
+    return (
+      token?.handoffChallenge === challenge &&
+      typeof token.handoffAt === "number" &&
+      Date.now() - token.handoffAt >= 0 &&
+      Date.now() - token.handoffAt < MOBILE_HANDOFF_FRESH_MS
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function redirectIntoApp(userId: string, challenge: string, redirect: string) {
+  const code = await encode({
+    token: { sub: userId, challenge, purpose: "mobile-handoff" },
+    secret: authSecret(),
+    salt: HANDOFF_SALT,
+    maxAge: CODE_MAX_AGE,
+  });
+  const target = `${redirect}${redirect.includes("?") ? "&" : "?"}code=${encodeURIComponent(code)}`;
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { Location: target, "Cache-Control": "no-store" },
+  });
+  response.cookies.delete(MOBILE_HANDOFF_COOKIE);
+  return response;
+}
+
 export async function GET(request: NextRequest) {
   const challenge = request.nextUrl.searchParams.get("challenge") ?? "";
   const redirect = request.nextUrl.searchParams.get("redirect") ?? "";
@@ -46,6 +88,10 @@ export async function GET(request: NextRequest) {
       `${request.nextUrl.pathname}${request.nextUrl.search}`
     );
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (await justSignedInForThis(request, challenge)) {
+    return redirectIntoApp(session.user.id, challenge, redirect);
   }
 
   const who = esc(session.user.email ?? session.user.name ?? "your account");
@@ -99,13 +145,5 @@ export async function POST(request: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return bad();
 
-  const code = await encode({
-    token: { sub: session.user.id, challenge, purpose: "mobile-handoff" },
-    secret: authSecret(),
-    salt: HANDOFF_SALT,
-    maxAge: CODE_MAX_AGE,
-  });
-
-  const target = `${redirect}${redirect.includes("?") ? "&" : "?"}code=${encodeURIComponent(code)}`;
-  return new NextResponse(null, { status: 303, headers: { Location: target } });
+  return redirectIntoApp(session.user.id, challenge, redirect);
 }

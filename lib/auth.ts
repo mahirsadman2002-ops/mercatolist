@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { rateLimitByKey } from "@/lib/ratelimit";
 import { passwordFingerprint } from "@/lib/session-version";
+import { MOBILE_HANDOFF_COOKIE, MOBILE_HANDOFF_FRESH_MS } from "@/lib/mobile-handoff";
 
 // Our User model stores the profile photo as `avatarUrl`, but the standard
 // PrismaAdapter writes/reads NextAuth's `image` field. Without translating,
@@ -61,13 +62,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      // NOTE: allowDangerousEmailAccountLinking is intentionally OFF. With it
-      // on, an attacker could pre-register victim@gmail with their own password;
-      // when the victim later signed in with Google it would silently link to
-      // that row, leaving the attacker's password valid = account takeover.
-      // Off, Google only ever creates a NEW account or signs into one already
-      // linked to that Google identity. (Managed/import accounts set a password
-      // via their claim link instead of Google.)
+      // Someone who registered with a password can also sign in with Google
+      // (same address). Google only reaches here with a verified address (see
+      // callbacks.signIn), so the person demonstrably owns the email.
+      //
+      // The risk this flag is named for: an attacker pre-registers
+      // victim@gmail with their own password, and the victim's later Google
+      // sign-in links to that row while the attacker's password still works.
+      // events.linkAccount closes that: if the row never verified its email,
+      // its password is removed at the moment Google is linked (which also
+      // ends every session issued under that password).
+      allowDangerousEmailAccountLinking: true,
     }),
     Credentials({
       name: "credentials",
@@ -129,7 +134,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // off), so mutating the row by email here used to mark an account
         // verified/claimed even when the sign-in was then rejected — locking
         // managed owners out of their claim link and letting a squatter's
-        // row get auto-verified. The post-login work lives in events.signIn.
+        // row get auto-verified. The post-login work lives in events.signIn
+        // and events.linkAccount.
+
+        // Account linking by email relies on Google vouching for the address.
+        if (
+          account?.provider === "google" &&
+          (profile as { email_verified?: boolean } | undefined)?.email_verified !== true
+        ) {
+          return false;
+        }
         return true;
       } catch (error) {
         console.error("[auth][signIn] FATAL:", ctx, error);
@@ -137,7 +151,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
     },
 
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user, account, trigger, session }) {
       const ctx = {
         hasUser: !!user,
         tokenEmail: token?.email,
@@ -146,6 +160,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       try {
         if (user) {
           token.id = user.id as string;
+        }
+
+        // App sign-in: /mobile-signin sets a short-lived cookie naming the
+        // hand-off it started. Recording it on the session it produced lets
+        // /api/mobile/auth/handoff skip its confirmation page for exactly
+        // that hand-off, for a couple of minutes (see that route).
+        if (user && account) {
+          try {
+            const { cookies } = await import("next/headers");
+            const jar = await cookies();
+            const challenge = jar.get(MOBILE_HANDOFF_COOKIE)?.value;
+            if (challenge && /^[A-Za-z0-9_-]{43}$/.test(challenge)) {
+              token.handoffChallenge = challenge;
+              token.handoffAt = Date.now();
+            }
+          } catch {
+            // No request cookies available: the confirmation page is shown.
+          }
+        } else if (
+          typeof token.handoffAt === "number" &&
+          Date.now() - token.handoffAt > MOBILE_HANDOFF_FRESH_MS
+        ) {
+          delete token.handoffChallenge;
+          delete token.handoffAt;
         }
 
         // `session` on an update trigger is whatever the browser posted to
@@ -239,6 +277,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
+    // Fires when an OAuth identity is attached to a user row: both for a
+    // brand-new account and when Google is linked to an existing one by email.
+    async linkAccount({ user, account }) {
+      if (account.provider !== "google" || !user.id) return;
+      try {
+        // A row that never proved it owns the address may have been made by
+        // someone else. Remove its password so only the verified owner (via
+        // Google, or a password reset sent to the address) can get in.
+        const { count } = await prisma.user.updateMany({
+          where: { id: user.id, emailVerified: null, hashedPassword: { not: null } },
+          data: { hashedPassword: null },
+        });
+        if (count > 0) {
+          console.log("[auth][event:linkAccount] removed unverified password", {
+            userId: user.id,
+          });
+        }
+      } catch (error) {
+        console.error("[auth][event:linkAccount] failed:", error);
+      }
+    },
     async signIn({ user, account, isNewUser }) {
       console.log("[auth][event:signIn]", {
         provider: account?.provider,

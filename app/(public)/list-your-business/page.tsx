@@ -111,7 +111,7 @@ export default async function ListYourBusinessPage() {
         <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Benefit
             icon={CheckCircle2}
-            title="Free listings, forever"
+            title="Free listings"
             body="No upfront cost. No commission when your business sells. List as many businesses as you want."
           />
           <Benefit

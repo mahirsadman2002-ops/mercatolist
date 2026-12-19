@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Star,
   Globe,
-  Phone,
   Instagram,
   Linkedin,
   ExternalLink,
@@ -24,6 +23,7 @@ import { ReviewForm } from "@/components/forms/ReviewForm";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
 import { useSession } from "next-auth/react";
+import { PhoneReveal } from "@/components/shared/PhoneReveal";
 
 interface BrokerProfileProps {
   broker: {
@@ -35,6 +35,7 @@ interface BrokerProfileProps {
     brokerageName: string | null;
     brokerageWebsite: string | null;
     brokeragePhone: string | null;
+    hasPhone?: boolean;
     instagramUrl: string | null;
     linkedinUrl: string | null;
     twitterUrl: string | null;
@@ -227,15 +228,13 @@ export function BrokerProfile({ broker, currentUserId: currentUserIdProp }: Brok
 
           {/* Contact info */}
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            {(broker.brokeragePhone || broker.phone) && (
-              <a
-                href={`tel:${broker.brokeragePhone || broker.phone}`}
-                className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-              >
-                <Phone className="h-4 w-4" />
-                {broker.brokeragePhone || broker.phone}
-              </a>
-            )}
+            <PhoneReveal
+              userId={broker.id}
+              prefer="brokerage"
+              hasPhone={broker.hasPhone ?? !!(broker.brokeragePhone || broker.phone)}
+              className="text-muted-foreground hover:text-foreground"
+              iconClassName="h-4 w-4"
+            />
             {broker.brokerageWebsite && (
               <a
                 href={broker.brokerageWebsite}

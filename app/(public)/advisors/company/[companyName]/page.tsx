@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Star, LayoutList, Phone, User } from "lucide-react";
+import { Star, LayoutList, User } from "lucide-react";
+import { PhoneReveal } from "@/components/shared/PhoneReveal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +19,7 @@ interface AdvisorData {
   phone: string | null;
   brokerageName: string | null;
   brokeragePhone: string | null;
+  hasPhone?: boolean;
   activeListings: number;
   reviewCount: number;
   avgRating: number;
@@ -192,12 +194,13 @@ export default async function CompanyAdvisorsPage({
                       <LayoutList className="h-3.5 w-3.5" />
                       {advisor.activeListings} active
                     </div>
-                    {(advisor.brokeragePhone || advisor.phone) && (
-                      <div className="flex items-center gap-1">
-                        <Phone className="h-3.5 w-3.5" />
-                        {advisor.brokeragePhone || advisor.phone}
-                      </div>
-                    )}
+                    <PhoneReveal
+                      userId={advisor.id}
+                      prefer="brokerage"
+                      hasPhone={advisor.hasPhone ?? !!(advisor.brokeragePhone || advisor.phone)}
+                      link={false}
+                      iconClassName="h-3.5 w-3.5"
+                    />
                   </div>
 
                   <Button asChild className="w-full" variant="outline">

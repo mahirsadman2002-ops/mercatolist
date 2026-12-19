@@ -173,10 +173,12 @@ export default async function AdvisorProfilePage({
     name: advisor.displayName || advisor.name,
     bio: advisor.bio,
     avatarUrl: advisor.avatarUrl,
-    phone: advisor.phone,
+    // Numbers are for signed-in users (loaded in the browser).
+    phone: null,
+    hasPhone: !!(advisor.brokeragePhone || advisor.phone),
     brokerageName: advisor.brokerageName,
     brokerageWebsite: advisor.brokerageWebsite,
-    brokeragePhone: advisor.brokeragePhone,
+    brokeragePhone: null,
     instagramUrl: advisor.instagramUrl,
     linkedinUrl: advisor.linkedinUrl,
     twitterUrl: advisor.twitterUrl,
@@ -224,7 +226,6 @@ export default async function AdvisorProfilePage({
     name: advisorData.name,
     description: advisor.bio || undefined,
     image: advisor.avatarUrl || undefined,
-    telephone: advisor.brokeragePhone || advisor.phone || undefined,
     url: advisor.brokerageWebsite || undefined,
     areaServed: advisor.boroughsServed?.map((b) => ({
       "@type": "City",

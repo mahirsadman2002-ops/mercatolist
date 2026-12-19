@@ -13,6 +13,7 @@ import { FinancialInfo } from "@/components/listings/FinancialInfo";
 import { BusinessDetails } from "@/components/listings/BusinessDetails";
 import { ListingMap } from "@/components/listings/ListingMap";
 import { ListingStatusBadge } from "@/components/listings/ListingStatusBadge";
+import { PhoneReveal } from "@/components/shared/PhoneReveal";
 
 interface GhostListingPageProps {
   params: Promise<{ token: string }>;
@@ -44,8 +45,6 @@ export default async function GhostListingPage({ params }: GhostListingPageProps
           avatarUrl: true,
           role: true,
           brokerageName: true,
-          brokeragePhone: true,
-          phone: true,
           email: true,
         },
       },
@@ -143,6 +142,14 @@ export default async function GhostListingPage({ params }: GhostListingPageProps
           <p className="font-semibold">{listedByName}</p>
           {listing.listedBy.brokerageName && (
             <p className="text-sm text-muted-foreground">{listing.listedBy.brokerageName}</p>
+          )}
+          {listing.showPhoneNumber && (
+            <PhoneReveal
+              userId={listing.listedBy.id}
+              listing={listing.id}
+              token={token}
+              className="mt-1 text-sm"
+            />
           )}
           {listing.listedBy.email && (
             <a href={`mailto:${listing.listedBy.email}`} className="text-sm text-primary hover:underline block mt-1">

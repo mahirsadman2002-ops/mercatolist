@@ -166,7 +166,8 @@ export async function getListingBySlug(
   // verify their own contact details). For everyone else:
   //  - never expose the seller/broker email (contact goes through inquiries);
   //    prevents PII scraping at scale from the page's HTML/RSC payload
-  //  - hide phone numbers unless the lister opted in via showPhoneNumber
+  //  - no phone numbers: this page is cached for everyone; signed-in viewers
+  //    load them from /api/contact-phones (when the lister opted in)
   //  - apply address privacy when the lister set hideAddress
   if (isPrivileged) {
     return { ...serialized, isPreview: !PUBLIC_LISTING_STATUSES.includes(listing.status) };
@@ -180,13 +181,11 @@ export async function getListingBySlug(
     scrubbed.listedBy = {
       ...scrubbed.listedBy,
       email: "",
-      phone: listing.showPhoneNumber ? scrubbed.listedBy.phone : null,
-      brokeragePhone: listing.showPhoneNumber
-        ? scrubbed.listedBy.brokeragePhone
-        : null,
+      phone: null,
+      brokeragePhone: null,
     };
   }
-  if (!listing.showPhoneNumber && Array.isArray(scrubbed.coBrokers)) {
+  if (Array.isArray(scrubbed.coBrokers)) {
     scrubbed.coBrokers = scrubbed.coBrokers.map((cb: any) => ({
       ...cb,
       phone: null,
@@ -323,13 +322,7 @@ function generateJsonLd(listing: any) {
     };
   }
 
-  // telephone — only expose when the seller has opted in to showing it
-  // publicly. Brokers' brokeragePhone is preferred over personal phone.
-  if (listing.showPhoneNumber) {
-    const phone =
-      listing.listedBy?.brokeragePhone || listing.listedBy?.phone || null;
-    if (phone) jsonLd.telephone = phone;
-  }
+  // No telephone: phone numbers are for signed-in users only.
 
   // priceRange — Google's recommended $-tier glyph derived from asking price.
   // Tiers roughly track NYC small-business deal-size buckets.

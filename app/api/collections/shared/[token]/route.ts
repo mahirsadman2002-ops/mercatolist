@@ -104,10 +104,11 @@ export async function GET(
             borough: cl.listing.borough,
             address: cl.listing.hideAddress ? null : cl.listing.address,
             photos: cl.listing.photos,
-            // Honor the lister's phone-privacy opt-out on this public view.
+            // Public share link: no phone numbers (signed-in viewers can get
+            // them from /api/contact-phones?listing=…).
             listedBy: {
               ...cl.listing.listedBy,
-              phone: cl.listing.showPhoneNumber ? cl.listing.listedBy.phone : null,
+              phone: null,
             },
             yearEstablished: cl.listing.yearEstablished,
             numberOfEmployees: cl.listing.numberOfEmployees,

@@ -65,12 +65,12 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       sanitized = applyAddressPrivacy(listing as any);
       if (sanitized.listedBy) {
         sanitized.listedBy.email = "";
-        if (!listing.showPhoneNumber) {
+        if (!listing.showPhoneNumber || !session?.user?.id) {
           sanitized.listedBy.phone = null;
           sanitized.listedBy.brokeragePhone = null;
         }
       }
-      if (!listing.showPhoneNumber && Array.isArray(sanitized.coBrokers)) {
+      if ((!listing.showPhoneNumber || !session?.user?.id) && Array.isArray(sanitized.coBrokers)) {
         sanitized.coBrokers = sanitized.coBrokers.map((cb) => ({ ...cb, phone: null }));
       }
     }

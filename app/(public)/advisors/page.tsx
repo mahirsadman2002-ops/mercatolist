@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Search, Star, Phone, LayoutList, User } from "lucide-react";
+import { Search, Star, LayoutList, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/pagination";
 import { BOROUGHS, BUSINESS_CATEGORIES } from "@/lib/constants";
 import { CategoryCombobox } from "@/components/ui/category-combobox";
+import { PhoneReveal } from "@/components/shared/PhoneReveal";
 
 interface AdvisorData {
   id: string;
@@ -34,6 +35,7 @@ interface AdvisorData {
   phone: string | null;
   brokerageName: string | null;
   brokeragePhone: string | null;
+  hasPhone?: boolean;
   activeListings: number;
   reviewCount: number;
   avgRating: number;
@@ -300,12 +302,13 @@ export default function AdvisorsPage() {
                       <LayoutList className="h-3.5 w-3.5" />
                       {advisor.activeListings} active
                     </div>
-                    {(advisor.brokeragePhone || advisor.phone) && (
-                      <div className="flex items-center gap-1">
-                        <Phone className="h-3.5 w-3.5" />
-                        {advisor.brokeragePhone || advisor.phone}
-                      </div>
-                    )}
+                    <PhoneReveal
+                      userId={advisor.id}
+                      prefer="brokerage"
+                      hasPhone={advisor.hasPhone ?? !!(advisor.brokeragePhone || advisor.phone)}
+                      link={false}
+                      iconClassName="h-3.5 w-3.5"
+                    />
                   </div>
 
                   <Button asChild className="w-full" variant="outline">

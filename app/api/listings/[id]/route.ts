@@ -91,16 +91,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       sanitizedListing = applyAddressPrivacy(listing as any);
 
       // Never expose seller/broker email publicly — contact happens through
-      // the inquiry system. Only expose phone numbers when the lister opted in
-      // via showPhoneNumber. This prevents scraping seller PII at scale.
+      // the inquiry system. Phone numbers go only to signed-in
+      // viewers, and only when the lister opted in via showPhoneNumber. This prevents scraping seller PII at scale.
       if (sanitizedListing.listedBy) {
         sanitizedListing.listedBy.email = "";
-        if (!listing.showPhoneNumber) {
+        if (!listing.showPhoneNumber || !session?.user?.id) {
           sanitizedListing.listedBy.phone = null;
           sanitizedListing.listedBy.brokeragePhone = null;
         }
       }
-      if (!listing.showPhoneNumber && Array.isArray(sanitizedListing.coBrokers)) {
+      if ((!listing.showPhoneNumber || !session?.user?.id) && Array.isArray(sanitizedListing.coBrokers)) {
         sanitizedListing.coBrokers = sanitizedListing.coBrokers.map((cb) => ({
           ...cb,
           phone: null,

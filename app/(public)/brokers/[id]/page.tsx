@@ -144,10 +144,12 @@ export default async function BrokerProfilePage({
     name: broker.displayName || broker.name,
     bio: broker.bio,
     avatarUrl: broker.avatarUrl,
-    phone: broker.phone,
+    // Numbers are for signed-in users (loaded in the browser).
+    phone: null,
+    hasPhone: !!(broker.brokeragePhone || broker.phone),
     brokerageName: broker.brokerageName,
     brokerageWebsite: broker.brokerageWebsite,
-    brokeragePhone: broker.brokeragePhone,
+    brokeragePhone: null,
     instagramUrl: broker.instagramUrl,
     linkedinUrl: broker.linkedinUrl,
     twitterUrl: broker.twitterUrl,
@@ -195,7 +197,6 @@ export default async function BrokerProfilePage({
     name: brokerData.name,
     description: broker.bio || undefined,
     image: broker.avatarUrl || undefined,
-    telephone: broker.brokeragePhone || broker.phone || undefined,
     url: broker.brokerageWebsite || undefined,
     aggregateRating:
       reviews.length > 0

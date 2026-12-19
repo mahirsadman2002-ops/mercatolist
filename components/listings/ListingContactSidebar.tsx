@@ -9,7 +9,6 @@ import {
   Eye,
   Heart,
   Calendar,
-  Phone,
   Mail,
   Share2,
   Flag,
@@ -73,6 +72,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { CollectionNotesSection } from "@/components/collections/CollectionNotesSection";
+import { PhoneReveal } from "@/components/shared/PhoneReveal";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -133,16 +133,6 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-function formatPhoneDisplay(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10) {
-    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-  }
-  if (digits.length === 11 && digits[0] === "1") {
-    return `(${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
-  }
-  return phone;
-}
 
 function getProfileUrl(userId: string, role: string): string {
   if (role === "BROKER") {
@@ -225,6 +215,8 @@ function AgentCard({
   user,
   showPhoneNumber,
   isCoBroker = false,
+  listingId,
+  shareToken,
 }: {
   user: {
     id: string;
@@ -239,11 +231,13 @@ function AgentCard({
   };
   showPhoneNumber: boolean;
   isCoBroker?: boolean;
+  /** Phone numbers are loaded through the listing for signed-in viewers. */
+  listingId: string;
+  shareToken?: string;
 }) {
   const displayName = user.displayName || user.name;
   const initials = getInitials(displayName);
   const isBroker = user.role === "BROKER";
-  const phone = user.phone || user.brokeragePhone;
   const profileUrl = getProfileUrl(user.id, user.role || "USER");
 
   return (
@@ -278,14 +272,15 @@ function AgentCard({
           </Link>
         )}
 
-        {showPhoneNumber && phone && (
-          <a
-            href={`tel:${phone}`}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Phone className="size-3 shrink-0" />
-            <span>{formatPhoneDisplay(phone)}</span>
-          </a>
+        {showPhoneNumber && (
+          <PhoneReveal
+            userId={user.id}
+            listing={listingId}
+            token={shareToken}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            iconClassName="size-3 shrink-0"
+            gate={false}
+          />
         )}
 
         <Link
@@ -775,7 +770,8 @@ export function ListingContactSidebar({
   const isOwner = currentUser?.id === listing.listedBy.id;
   const isBroker = listing.listedBy.role === "BROKER";
   const isCurrentUserBroker = (session?.user as { role?: string } | undefined)?.role === "BROKER";
-  const phone = listing.listedBy.phone || listing.listedBy.brokeragePhone;
+  // Ghost listings: the share token lets signed-in viewers load the number.
+  const phoneToken = listing.isGhostListing ? listing.shareToken ?? undefined : undefined;
 
   // Share with Client state
   const [clients, setClients] = useState<{ id: string; name: string; email: string }[]>([]);
@@ -1279,6 +1275,8 @@ export function ListingContactSidebar({
             <AgentCard
               user={listing.listedBy}
               showPhoneNumber={listing.showPhoneNumber}
+              listingId={listing.id}
+              shareToken={phoneToken}
             />
           </div>
 
@@ -1295,6 +1293,8 @@ export function ListingContactSidebar({
                     user={{ ...broker, role: "BROKER" }}
                     showPhoneNumber={listing.showPhoneNumber}
                     isCoBroker
+                    listingId={listing.id}
+                    shareToken={phoneToken}
                   />
                 ))}
               </div>
@@ -1333,15 +1333,18 @@ export function ListingContactSidebar({
               )}
 
               {/* 4. Phone fallback */}
-              {listing.showPhoneNumber && phone && (
+              {listing.showPhoneNumber && (
                 <p className="text-center text-xs text-muted-foreground">
                   Or call directly:{" "}
-                  <a
-                    href={`tel:${phone}`}
-                    className="font-medium text-foreground hover:underline"
+                  <PhoneReveal
+                    userId={listing.listedBy.id}
+                    listing={listing.id}
+                    token={phoneToken}
+                    className="font-medium text-foreground"
+                    iconClassName="size-3 shrink-0"
                   >
-                    {formatPhoneDisplay(phone)}
-                  </a>
+                    {(formatted) => formatted}
+                  </PhoneReveal>
                 </p>
               )}
             </div>

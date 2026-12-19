@@ -159,6 +159,7 @@ export default async function GhostListingPage({ params }: GhostListingPageProps
               listing={listing.id}
               token={token}
               masked={phoneMasked}
+              who={listing.listedBy.role === "BROKER" ? "advisor" : "seller"}
               className="mt-1 text-sm"
             />
           )}

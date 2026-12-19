@@ -104,7 +104,10 @@ export interface PhoneRevealProps {
   /** False: render nothing for signed-out visitors (another spot on the
    *  page already offers "Show phone number"). */
   gate?: boolean;
-  /** Partly hidden number from the server, e.g. "(347) 659-••••", shown to
+  /** Whose number it is: picks the sign-up page's wording ("See the
+   *  advisor's / seller's full phone number"). */
+  who?: "seller" | "advisor";
+  /** Partly hidden number from the server, e.g. "(347) •••-•••7", shown to
    *  signed-out visitors. */
   masked?: string | null;
   /** Lay the "sign up to see the full number" note under the number (block)
@@ -130,6 +133,7 @@ export function PhoneReveal({
   hasPhone = true,
   gate = true,
   masked,
+  who = "advisor",
   noteLayout = "block",
   children,
 }: PhoneRevealProps) {
@@ -152,11 +156,11 @@ export function PhoneReveal({
     const go = (e: React.MouseEvent) => {
       e.preventDefault();
       const back = callbackUrl ?? `${pathname}${window.location.search}`;
-      router.push(`/signup-prompt?action=phone&callbackUrl=${encodeURIComponent(back)}`);
+      router.push(`/signup-prompt?action=phone-${who}&callbackUrl=${encodeURIComponent(back)}`);
     };
     return (
       <a
-        href="/signup-prompt?action=phone"
+        href={`/signup-prompt?action=phone-${who}`}
         onClick={go}
         rel="nofollow"
         className={cn(

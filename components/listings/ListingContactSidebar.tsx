@@ -1342,6 +1342,7 @@ export function ListingContactSidebar({
                     listing={listing.id}
                     token={phoneToken}
                     masked={listing.listedBy.phoneMasked}
+                    who={listing.listedBy.role === "BROKER" ? "advisor" : "seller"}
                     noteLayout="inline"
                     className="font-medium text-foreground"
                     iconClassName="size-3 shrink-0"

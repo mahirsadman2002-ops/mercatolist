@@ -67,7 +67,8 @@ function getPasswordStrength(password: string): {
 
 type ActionKey =
   | "contact"
-  | "phone"
+  | "phone-seller"
+  | "phone-advisor"
   | "save"
   | "collection"
   | "collection-interact"
@@ -83,14 +84,25 @@ interface ActionConfig {
 }
 
 const ACTION_MAP: Record<ActionKey, ActionConfig> = {
-  phone: {
+  "phone-seller": {
     icon: Phone,
-    heading: "See the Full Phone Number",
+    heading: "See the Seller's Full Phone Number",
     subtext:
-      "Create a free account to see the seller's or advisor's full phone number and call them directly.",
+      "Create a free account to see the seller's full phone number and call them directly.",
     bullets: [
-      "Get the full phone number for every listing and advisor",
-      "Message sellers and advisors directly from MercatoList",
+      "Get sellers' full phone numbers on every listing",
+      "Message sellers directly from MercatoList",
+      "Free to join — it takes 30 seconds with Google or your email",
+    ],
+  },
+  "phone-advisor": {
+    icon: Phone,
+    heading: "See the Advisor's Full Phone Number",
+    subtext:
+      "Create a free account to see this advisor's full phone number and call them directly.",
+    bullets: [
+      "Get full phone numbers for every advisor on MercatoList",
+      "Message advisors directly from MercatoList",
       "Free to join — it takes 30 seconds with Google or your email",
     ],
   },

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { AppDownloadBanner } from "@/components/layout/AppDownloadBanner";
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
 import { WelcomeModal } from "@/components/layout/WelcomeModal";
 import { VerifyEmailBanner } from "@/components/layout/VerifyEmailBanner";
@@ -59,6 +60,8 @@ export const metadata: Metadata = {
     description:
       "New York City's premier marketplace for buying and selling businesses.",
   },
+  // Safari on iPhone/iPad shows Apple's "Open in App Store" banner.
+  itunes: { appId: "6834447929" },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
   ),
@@ -137,6 +140,7 @@ export default function RootLayout({
             <Footer />
             <FeedbackWidget />
             <WelcomeModal />
+            <AppDownloadBanner />
             <Toaster position="bottom-right" />
           </TooltipProvider>
         </SessionProvider>

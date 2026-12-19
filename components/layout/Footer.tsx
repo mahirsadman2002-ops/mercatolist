@@ -128,10 +128,24 @@ export function Footer() {
         {/* Divider */}
         <div className="border-t border-primary-foreground/10 mt-12 pt-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-primary-foreground/50">
-              &copy; {new Date().getFullYear()} MercatoList. All rights
-              reserved.
-            </p>
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <a
+                href="https://apps.apple.com/us/app/mercatolist/id6834447929"
+                className="inline-flex items-center gap-2 rounded-lg border border-primary-foreground/20 bg-black px-3 py-1.5 text-primary-foreground transition-colors hover:border-primary-foreground/40"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+                  <path d="M16.37 12.64c-.02-2.21 1.8-3.27 1.89-3.32-1.03-1.5-2.63-1.71-3.2-1.73-1.36-.14-2.66.8-3.35.8-.69 0-1.76-.78-2.89-.76-1.49.02-2.86.87-3.63 2.2-1.55 2.69-.4 6.67 1.11 8.85.74 1.07 1.62 2.27 2.77 2.22 1.11-.04 1.53-.72 2.88-.72 1.34 0 1.72.72 2.89.7 1.2-.02 1.96-1.08 2.69-2.16.85-1.24 1.2-2.44 1.22-2.5-.03-.01-2.34-.9-2.38-3.58zM14.17 6.15c.61-.74 1.02-1.77.91-2.8-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.7-.93 2.71.98.08 1.98-.5 2.59-1.23z" />
+                </svg>
+                <span className="text-left leading-none">
+                  <span className="block text-[9px] uppercase tracking-wide text-primary-foreground/70">Download on the</span>
+                  <span className="block text-sm font-semibold">App Store</span>
+                </span>
+              </a>
+              <p className="text-sm text-primary-foreground/50">
+                &copy; {new Date().getFullYear()} MercatoList. All rights
+                reserved.
+              </p>
+            </div>
             <div className="flex items-center gap-6">
               <Link
                 href="/privacy"

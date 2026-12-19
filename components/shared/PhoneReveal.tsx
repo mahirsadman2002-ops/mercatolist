@@ -104,6 +104,12 @@ export interface PhoneRevealProps {
   /** False: render nothing for signed-out visitors (another spot on the
    *  page already offers "Show phone number"). */
   gate?: boolean;
+  /** Partly hidden number from the server, e.g. "(347) 659-••••", shown to
+   *  signed-out visitors. */
+  masked?: string | null;
+  /** Lay the "sign up to see the full number" note under the number (block)
+   *  or beside it (inline). */
+  noteLayout?: "block" | "inline";
   /** False when the person has no number on file: renders nothing. */
   hasPhone?: boolean;
   /** Render as a plain "tel:" link (default) or just text. */
@@ -123,6 +129,8 @@ export function PhoneReveal({
   link = true,
   hasPhone = true,
   gate = true,
+  masked,
+  noteLayout = "block",
   children,
 }: PhoneRevealProps) {
   const { status } = useSession();
@@ -141,22 +149,29 @@ export function PhoneReveal({
 
   if (!signedIn) {
     if (!gate) return null;
+    const go = (e: React.MouseEvent) => {
+      e.preventDefault();
+      const back = callbackUrl ?? `${pathname}${window.location.search}`;
+      router.push(`/signup-prompt?action=phone&callbackUrl=${encodeURIComponent(back)}`);
+    };
     return (
       <a
-        href="/signup-prompt?action=contact"
-        onClick={(e) => {
-          e.preventDefault();
-          const back = callbackUrl ?? `${pathname}${window.location.search}`;
-          router.push(`/signup-prompt?action=contact&callbackUrl=${encodeURIComponent(back)}`);
-        }}
+        href="/signup-prompt?action=phone"
+        onClick={go}
+        rel="nofollow"
         className={cn(
-          "inline-flex items-center gap-1.5 font-medium text-accent hover:underline",
+          "group inline-flex gap-x-1.5 gap-y-0.5 text-left",
+          noteLayout === "block" ? "flex-col items-start" : "flex-wrap items-center",
           className
         )}
-        rel="nofollow"
       >
-        <Lock className={iconClassName} />
-        Show phone number
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <Lock className={iconClassName} />
+          <span className="tracking-wide">{masked ?? "Show phone number"}</span>
+        </span>
+        <span className="text-xs font-medium text-accent group-hover:underline">
+          Sign up free to see the full number
+        </span>
       </a>
     );
   }

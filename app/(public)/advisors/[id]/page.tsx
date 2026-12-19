@@ -4,6 +4,7 @@ import { applyAddressPrivacy } from "@/lib/address-privacy";
 import { BrokerProfile } from "@/components/profiles/BrokerProfile";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { maskPhone } from "@/lib/phone-mask";
 
 // Cached and shared by every visitor — nothing here may read the session,
 // cookies or searchParams. Rebuilt immediately when the person edits their
@@ -176,6 +177,7 @@ export default async function AdvisorProfilePage({
     // Numbers are for signed-in users (loaded in the browser).
     phone: null,
     hasPhone: !!(advisor.brokeragePhone || advisor.phone),
+    phoneMasked: maskPhone(advisor.brokeragePhone || advisor.phone),
     brokerageName: advisor.brokerageName,
     brokerageWebsite: advisor.brokerageWebsite,
     brokeragePhone: null,

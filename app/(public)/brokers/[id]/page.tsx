@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { applyAddressPrivacy } from "@/lib/address-privacy";
 import { BrokerProfile } from "@/components/profiles/BrokerProfile";
 import { notFound } from "next/navigation";
+import { maskPhone } from "@/lib/phone-mask";
 
 interface BrokerProfilePageProps {
   params: Promise<{ id: string }>;
@@ -147,6 +148,7 @@ export default async function BrokerProfilePage({
     // Numbers are for signed-in users (loaded in the browser).
     phone: null,
     hasPhone: !!(broker.brokeragePhone || broker.phone),
+    phoneMasked: maskPhone(broker.brokeragePhone || broker.phone),
     brokerageName: broker.brokerageName,
     brokerageWebsite: broker.brokerageWebsite,
     brokeragePhone: null,

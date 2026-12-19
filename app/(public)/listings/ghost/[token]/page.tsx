@@ -14,6 +14,7 @@ import { BusinessDetails } from "@/components/listings/BusinessDetails";
 import { ListingMap } from "@/components/listings/ListingMap";
 import { ListingStatusBadge } from "@/components/listings/ListingStatusBadge";
 import { PhoneReveal } from "@/components/shared/PhoneReveal";
+import { maskPhone } from "@/lib/phone-mask";
 
 interface GhostListingPageProps {
   params: Promise<{ token: string }>;
@@ -46,6 +47,8 @@ export default async function GhostListingPage({ params }: GhostListingPageProps
           role: true,
           brokerageName: true,
           email: true,
+          phone: true,
+          brokeragePhone: true,
         },
       },
     },
@@ -59,6 +62,13 @@ export default async function GhostListingPage({ params }: GhostListingPageProps
   // (the row is handed to client components, so anything left on it reaches
   // the browser) and admin-only columns are dropped.
   const listing = applyAddressPrivacy(rawListing as any) as typeof rawListing;
+  // Only a masked number goes into the page; the full one is for signed-in
+  // viewers (fetched in the browser). Strip the real digits before anything
+  // is handed to client components.
+  const phoneMasked = listing.showPhoneNumber
+    ? maskPhone(listing.listedBy.phone || listing.listedBy.brokeragePhone)
+    : null;
+  listing.listedBy = { ...listing.listedBy, phone: null, brokeragePhone: null };
 
   const daysOnMarket = calculateDaysOnMarket(listing.createdAt);
   const photos = listing.photos.map((p) => ({ id: p.id, url: p.url, order: p.order }));
@@ -148,6 +158,7 @@ export default async function GhostListingPage({ params }: GhostListingPageProps
               userId={listing.listedBy.id}
               listing={listing.id}
               token={token}
+              masked={phoneMasked}
               className="mt-1 text-sm"
             />
           )}

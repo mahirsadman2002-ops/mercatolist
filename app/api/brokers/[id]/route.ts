@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { applyAddressPrivacyToList } from "@/lib/address-privacy";
+import { maskPhone } from "@/lib/phone-mask";
 
 function publicReview(r: any) {
   return {
@@ -110,6 +111,7 @@ export async function GET(
         avatarUrl: broker.avatarUrl,
         phone: null, // signed-in users: /api/contact-phones
         hasPhone: !!(broker.brokeragePhone || broker.phone),
+        phoneMasked: maskPhone(broker.brokeragePhone || broker.phone),
         brokerageName: broker.brokerageName,
         brokerageWebsite: broker.brokerageWebsite,
         brokeragePhone: null,

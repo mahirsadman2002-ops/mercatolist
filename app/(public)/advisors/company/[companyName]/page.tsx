@@ -20,6 +20,7 @@ interface AdvisorData {
   brokerageName: string | null;
   brokeragePhone: string | null;
   hasPhone?: boolean;
+  phoneMasked?: string | null;
   activeListings: number;
   reviewCount: number;
   avgRating: number;
@@ -198,6 +199,7 @@ export default async function CompanyAdvisorsPage({
                       userId={advisor.id}
                       prefer="brokerage"
                       hasPhone={advisor.hasPhone ?? !!(advisor.brokeragePhone || advisor.phone)}
+                      masked={advisor.phoneMasked}
                       link={false}
                       iconClassName="h-3.5 w-3.5"
                     />

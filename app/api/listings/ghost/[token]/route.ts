@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { applyAddressPrivacy } from "@/lib/address-privacy";
+import { maskPhone } from "@/lib/phone-mask";
 
 // Ghost (private, link-only) listing lookup by share token. The web page at
 // /listings/ghost/[token] reads Prisma directly; the native app needs the same
@@ -66,12 +67,19 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       if (sanitized.listedBy) {
         sanitized.listedBy.email = "";
         if (!listing.showPhoneNumber || !session?.user?.id) {
+          (sanitized.listedBy as Record<string, unknown>).phoneMasked = listing.showPhoneNumber
+            ? maskPhone(listing.listedBy.phone || listing.listedBy.brokeragePhone)
+            : null;
           sanitized.listedBy.phone = null;
           sanitized.listedBy.brokeragePhone = null;
         }
       }
       if ((!listing.showPhoneNumber || !session?.user?.id) && Array.isArray(sanitized.coBrokers)) {
-        sanitized.coBrokers = sanitized.coBrokers.map((cb) => ({ ...cb, phone: null }));
+        sanitized.coBrokers = sanitized.coBrokers.map((cb) => ({
+          ...cb,
+          phoneMasked: listing.showPhoneNumber ? maskPhone(cb.phone) : null,
+          phone: null,
+        }));
       }
     }
 

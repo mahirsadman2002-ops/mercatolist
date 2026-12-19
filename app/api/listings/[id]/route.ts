@@ -8,6 +8,7 @@ import {
   revalidateBrowsePages,
   revalidateListingPage,
 } from "@/lib/revalidate-listing";
+import { maskPhone } from "@/lib/phone-mask";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -96,6 +97,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       if (sanitizedListing.listedBy) {
         sanitizedListing.listedBy.email = "";
         if (!listing.showPhoneNumber || !session?.user?.id) {
+          (sanitizedListing.listedBy as Record<string, unknown>).phoneMasked = listing.showPhoneNumber
+            ? maskPhone(listing.listedBy.phone || listing.listedBy.brokeragePhone)
+            : null;
           sanitizedListing.listedBy.phone = null;
           sanitizedListing.listedBy.brokeragePhone = null;
         }
@@ -103,6 +107,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       if ((!listing.showPhoneNumber || !session?.user?.id) && Array.isArray(sanitizedListing.coBrokers)) {
         sanitizedListing.coBrokers = sanitizedListing.coBrokers.map((cb) => ({
           ...cb,
+          phoneMasked: listing.showPhoneNumber ? maskPhone(cb.phone) : null,
           phone: null,
         }));
       }

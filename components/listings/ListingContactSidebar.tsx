@@ -104,6 +104,7 @@ interface ListingContactSidebarProps {
       brokerageName?: string | null;
       brokeragePhone?: string | null;
       phone?: string | null;
+      phoneMasked?: string | null;
       email: string;
     };
     coBrokers?: {
@@ -1340,6 +1341,8 @@ export function ListingContactSidebar({
                     userId={listing.listedBy.id}
                     listing={listing.id}
                     token={phoneToken}
+                    masked={listing.listedBy.phoneMasked}
+                    noteLayout="inline"
                     className="font-medium text-foreground"
                     iconClassName="size-3 shrink-0"
                   >

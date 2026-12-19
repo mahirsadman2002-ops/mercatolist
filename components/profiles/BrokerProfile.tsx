@@ -36,6 +36,7 @@ interface BrokerProfileProps {
     brokerageWebsite: string | null;
     brokeragePhone: string | null;
     hasPhone?: boolean;
+    phoneMasked?: string | null;
     instagramUrl: string | null;
     linkedinUrl: string | null;
     twitterUrl: string | null;
@@ -232,6 +233,7 @@ export function BrokerProfile({ broker, currentUserId: currentUserIdProp }: Brok
               userId={broker.id}
               prefer="brokerage"
               hasPhone={broker.hasPhone ?? !!(broker.brokeragePhone || broker.phone)}
+              masked={broker.phoneMasked}
               className="text-muted-foreground hover:text-foreground"
               iconClassName="h-4 w-4"
             />

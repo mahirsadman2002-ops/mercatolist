@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
+import { maskPhone } from "@/lib/phone-mask";
 
 export async function GET(request: NextRequest) {
   try {
@@ -85,6 +86,7 @@ export async function GET(request: NextRequest) {
         avatarUrl: advisor.avatarUrl,
         phone: null, // signed-in users: /api/contact-phones
         hasPhone: !!(advisor.brokeragePhone || advisor.phone),
+        phoneMasked: maskPhone(advisor.brokeragePhone || advisor.phone),
         brokerageName: advisor.brokerageName,
         brokeragePhone: null,
         boroughsServed: advisor.boroughsServed,

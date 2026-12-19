@@ -7,6 +7,7 @@ import { signIn } from "next-auth/react";
 import { safeInternalPath } from "@/lib/utils";
 import {
   Heart,
+  Phone,
   MessageCircle,
   MessageSquare,
   FolderOpen,
@@ -66,6 +67,7 @@ function getPasswordStrength(password: string): {
 
 type ActionKey =
   | "contact"
+  | "phone"
   | "save"
   | "collection"
   | "collection-interact"
@@ -81,6 +83,17 @@ interface ActionConfig {
 }
 
 const ACTION_MAP: Record<ActionKey, ActionConfig> = {
+  phone: {
+    icon: Phone,
+    heading: "See the Full Phone Number",
+    subtext:
+      "Create a free account to see the seller's or advisor's full phone number and call them directly.",
+    bullets: [
+      "Get the full phone number for every listing and advisor",
+      "Message sellers and advisors directly from MercatoList",
+      "Free to join — it takes 30 seconds with Google or your email",
+    ],
+  },
   contact: {
     icon: MessageCircle,
     heading: "Connect with the Seller",

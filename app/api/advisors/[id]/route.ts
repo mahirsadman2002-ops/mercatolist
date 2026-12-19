@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { applyAddressPrivacyToList } from "@/lib/address-privacy";
 import { publicReview } from "@/lib/public-review";
 import { PUBLIC_CACHE_HEADERS } from "@/lib/public-cache";
+import { maskPhone } from "@/lib/phone-mask";
 
 export async function GET(
   request: NextRequest,
@@ -135,6 +136,7 @@ export async function GET(
         avatarUrl: advisor.avatarUrl,
         phone: null, // signed-in users: /api/contact-phones
         hasPhone: !!(advisor.brokeragePhone || advisor.phone),
+        phoneMasked: maskPhone(advisor.brokeragePhone || advisor.phone),
         brokerageName: advisor.brokerageName,
         brokerageWebsite: advisor.brokerageWebsite,
         brokeragePhone: null,

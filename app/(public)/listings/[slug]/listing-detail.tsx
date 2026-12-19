@@ -30,6 +30,7 @@ import { ListingStatusBadge } from "@/components/listings/ListingStatusBadge";
 import { CollectionDiscoveryPopup } from "@/components/listings/CollectionDiscoveryPopup";
 import { SuggestedListings } from "@/components/listings/SuggestedListings";
 import { BrowseModeBanner } from "@/components/listings/BrowseModeBanner";
+import { maskPhone } from "@/lib/phone-mask";
 
 // Shared by the two routes that render a listing:
 //  - page.tsx          the cached public page. It calls getListingBySlug with
@@ -181,6 +182,9 @@ export async function getListingBySlug(
     scrubbed.listedBy = {
       ...scrubbed.listedBy,
       email: "",
+      phoneMasked: listing.showPhoneNumber
+        ? maskPhone(scrubbed.listedBy.phone || scrubbed.listedBy.brokeragePhone)
+        : null,
       phone: null,
       brokeragePhone: null,
     };
@@ -188,6 +192,7 @@ export async function getListingBySlug(
   if (Array.isArray(scrubbed.coBrokers)) {
     scrubbed.coBrokers = scrubbed.coBrokers.map((cb: any) => ({
       ...cb,
+      phoneMasked: listing.showPhoneNumber ? maskPhone(cb.phone) : null,
       phone: null,
     }));
   }

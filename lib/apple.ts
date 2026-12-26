@@ -14,6 +14,19 @@ export function appleClientId(): string {
   return process.env.APPLE_BUNDLE_ID ?? "com.mercatolist.app";
 }
 
+/**
+ * The Services ID used for Sign in with Apple on the website (Apple gives web
+ * sign-in its own client id, separate from the app's bundle id). Web sign-in
+ * is offered only when this and the private key are configured.
+ */
+export function appleWebClientId(): string | null {
+  return process.env.APPLE_SERVICES_ID || null;
+}
+
+export function appleWebEnabled(): boolean {
+  return !!appleWebClientId() && !!keyConfig();
+}
+
 export interface AppleIdentity {
   sub: string;
   email: string | null;
@@ -47,18 +60,39 @@ function keyConfig() {
   return teamId && keyId && privateKey ? { teamId, keyId, privateKey } : null;
 }
 
-async function clientSecret(): Promise<string | null> {
+async function clientSecret(
+  clientId: string = appleClientId(),
+  expiresIn = "5m"
+): Promise<string | null> {
   const cfg = keyConfig();
   if (!cfg) return null;
   const key = await importPKCS8(cfg.privateKey, "ES256");
   return new SignJWT({})
     .setProtectedHeader({ alg: "ES256", kid: cfg.keyId })
     .setIssuer(cfg.teamId)
-    .setSubject(appleClientId())
+    .setSubject(clientId)
     .setAudience(APPLE_ISSUER)
     .setIssuedAt()
-    .setExpirationTime("5m")
+    .setExpirationTime(expiresIn)
     .sign(key);
+}
+
+// Apple's "client secret" is a JWT we sign ourselves; it may live for up to
+// six months. One is kept per server instance and renewed daily.
+let webSecret: { value: string; mintedAt: number } | null = null;
+const WEB_SECRET_REUSE_MS = 24 * 60 * 60 * 1000;
+
+/** Client secret for the website's Services ID (null when not configured). */
+export async function appleWebClientSecret(): Promise<string | null> {
+  const clientId = appleWebClientId();
+  if (!clientId) return null;
+  if (webSecret && Date.now() - webSecret.mintedAt < WEB_SECRET_REUSE_MS) {
+    return webSecret.value;
+  }
+  const value = await clientSecret(clientId, "7d");
+  if (!value) return null;
+  webSecret = { value, mintedAt: Date.now() };
+  return value;
 }
 
 /** Trade the one-time authorization code for a refresh token (null if not configured or it fails). */
@@ -91,19 +125,25 @@ export async function exchangeAppleCode(authorizationCode: string): Promise<stri
 /** Revoke a user's Apple authorization (called on account deletion). Best effort. */
 export async function revokeAppleToken(refreshToken: string): Promise<void> {
   try {
-    const secret = await clientSecret();
-    if (!secret) return;
-    const res = await fetch(`${APPLE_ISSUER}/auth/revoke`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: appleClientId(),
-        client_secret: secret,
-        token: refreshToken,
-        token_type_hint: "refresh_token",
-      }),
-    });
-    if (!res.ok) console.error("[apple] revoke failed:", res.status);
+    // The token was issued either to the app (bundle id) or to the website
+    // (Services ID); it isn't recorded which, so try each.
+    const clientIds = [appleClientId(), appleWebClientId()].filter((id): id is string => !!id);
+    for (const clientId of clientIds) {
+      const secret = await clientSecret(clientId);
+      if (!secret) return;
+      const res = await fetch(`${APPLE_ISSUER}/auth/revoke`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: secret,
+          token: refreshToken,
+          token_type_hint: "refresh_token",
+        }),
+      });
+      if (res.ok) return;
+      console.error("[apple] revoke failed:", res.status);
+    }
   } catch (error) {
     console.error("[apple] revoke error:", error);
   }

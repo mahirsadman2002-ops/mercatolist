@@ -6,6 +6,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { Eye, EyeOff, Loader2, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -192,6 +193,12 @@ export default function RegisterPage() {
               {isOAuthLoading === "google" ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleIcon className="h-5 w-5" />}
               Sign up with Google
             </Button>
+            <AppleSignInButton
+              label="Sign up with Apple"
+              loading={isOAuthLoading === "apple"}
+              disabled={!!isOAuthLoading}
+              onClick={() => handleOAuthSignup("apple")}
+            />
           </div>
 
           {/* Divider */}
@@ -263,7 +270,7 @@ export default function RegisterPage() {
           </form>
 
           <p className="text-center text-xs text-muted-foreground">
-            By signing up with Google or creating an account, you agree to our{" "}
+            By signing up with Google or Apple, or creating an account, you agree to our{" "}
             <Link href="/terms" className="underline hover:text-foreground">Terms of Service</Link>
             {" "}and{" "}
             <Link href="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.

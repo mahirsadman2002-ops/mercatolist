@@ -1,9 +1,11 @@
 import NextAuth from "next-auth";
 import type { Adapter, AdapterUser } from "next-auth/adapters";
+import Apple from "next-auth/providers/apple";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
+import { appleWebClientId, appleWebClientSecret } from "@/lib/apple";
 import { prisma } from "@/lib/prisma";
 import { rateLimitByKey } from "@/lib/ratelimit";
 import { passwordFingerprint } from "@/lib/session-version";
@@ -45,7 +47,40 @@ function mercatoAdapter(): Adapter {
   };
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+// Sign in with Apple on the website. Present only when the Services ID and
+// the Apple key are configured (APPLE_SERVICES_ID + the APPLE_* key vars the
+// app's Apple sign-in already uses). Accounts made with Apple in the iPhone
+// app sign in to the same account here: Apple's user id is the same for the
+// app and the website under one developer team, and both store it as an
+// Account row with provider "apple".
+async function appleProvider() {
+  const clientId = appleWebClientId();
+  const clientSecret = await appleWebClientSecret().catch(() => null);
+  if (!clientId || !clientSecret) return [];
+  return [
+    Apple({
+      clientId,
+      clientSecret,
+      // Same reasoning as Google below; callbacks.signIn requires Apple to
+      // vouch for the address and events.linkAccount removes an unverified
+      // row's password.
+      allowDangerousEmailAccountLinking: true,
+      // Apple sends the name only on the very first sign-in. The default
+      // falls back to the email address as the name; leave it empty instead
+      // so the adapter derives one from the part before the @.
+      profile(profile) {
+        const n = (profile as { user?: { name?: { firstName?: string; lastName?: string } } })
+          .user?.name;
+        const name = [n?.firstName, n?.lastName].filter(Boolean).join(" ").trim();
+        return { id: profile.sub, name: name || null, email: profile.email, image: null };
+      },
+    }),
+  ];
+}
+
+// Config is built per request because Apple's client secret is a short-lived
+// token we sign ourselves (cached in lib/apple.ts).
+export const { handlers, auth, signIn, signOut } = NextAuth(async () => ({
   adapter: mercatoAdapter(),
   session: { strategy: "jwt" },
   // Trust the X-Forwarded-Host header from Vercel / any proxy so cookies are
@@ -74,6 +109,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // ends every session issued under that password).
       allowDangerousEmailAccountLinking: true,
     }),
+    ...(await appleProvider()),
     Credentials({
       name: "credentials",
       credentials: {
@@ -137,10 +173,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // row get auto-verified. The post-login work lives in events.signIn
         // and events.linkAccount.
 
-        // Account linking by email relies on Google vouching for the address.
+        // Account linking by email relies on Google / Apple vouching for the
+        // address. (Apple sends the flag as a boolean or the string "true".)
+        const emailVerified = (profile as { email_verified?: boolean | string } | undefined)
+          ?.email_verified;
+        if (account?.provider === "google" && emailVerified !== true) return false;
         if (
-          account?.provider === "google" &&
-          (profile as { email_verified?: boolean } | undefined)?.email_verified !== true
+          account?.provider === "apple" &&
+          emailVerified !== true &&
+          emailVerified !== "true"
         ) {
           return false;
         }
@@ -278,9 +319,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   events: {
     // Fires when an OAuth identity is attached to a user row: both for a
-    // brand-new account and when Google is linked to an existing one by email.
+    // brand-new account and when Google or Apple is linked to an existing one
+    // by email.
     async linkAccount({ user, account }) {
-      if (account.provider !== "google" || !user.id) return;
+      if ((account.provider !== "google" && account.provider !== "apple") || !user.id) return;
       try {
         // A row that never proved it owns the address may have been made by
         // someone else. Remove its password so only the verified owner (via
@@ -348,4 +390,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       console.warn("[auth][next-auth-warn]", code);
     },
   },
-});
+}));

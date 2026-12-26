@@ -159,7 +159,7 @@ export function ReviewCard({
               size="icon"
               className="h-8 w-8 text-muted-foreground hover:text-destructive"
               onClick={() => onReport(review.id)}
-              title="Report review"
+              title="Report review" aria-label="Report review"
             >
               <Flag className="h-3.5 w-3.5" />
             </Button>
@@ -231,6 +231,7 @@ export function ReviewCard({
           ) : (
             <div className="w-full space-y-2">
               <Textarea
+                aria-label="Public reply to this review"
                 value={responseText}
                 onChange={(e) => setResponseText(e.target.value.slice(0, 2000))}
                 placeholder="Write a public reply to this review..."

@@ -170,6 +170,7 @@ export function CollectionNotesSection({
         {isLoggedIn ? (
           <div className="space-y-2">
             <Textarea
+              aria-label="Add a note about this listing"
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
               placeholder="Add a note about this listing..."
@@ -235,7 +236,7 @@ export function CollectionNotesSection({
                     type="button"
                     onClick={() => handleDeleteNote(note.id)}
                     className="opacity-0 group-hover/note:opacity-100 transition-opacity text-muted-foreground hover:text-destructive p-0.5 shrink-0"
-                    title="Delete note"
+                    title="Delete note" aria-label="Delete note"
                   >
                     <Trash2 className="size-3.5" />
                   </button>

@@ -179,28 +179,28 @@ export default function BrokerRegisterPage() {
               <form onSubmit={handleStep1} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="b-name">Full Name</Label>
-                  <Input id="b-name" placeholder="John Doe" value={name} onChange={(e) => { setName(e.target.value); setErrors((p) => ({...p, name: ""})); }} required />
-                  {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+                  <Input id="b-name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "b-name-error" : undefined} placeholder="John Doe" value={name} onChange={(e) => { setName(e.target.value); setErrors((p) => ({...p, name: ""})); }} required />
+                  {errors.name && <p id="b-name-error" role="alert" className="text-xs text-destructive">{errors.name}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="b-email">Email</Label>
-                  <Input id="b-email" type="email" placeholder="you@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({...p, email: ""})); }} required />
-                  {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
+                  <Input id="b-email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "b-email-error" : undefined} type="email" placeholder="you@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({...p, email: ""})); }} required />
+                  {errors.email && <p id="b-email-error" role="alert" className="text-xs text-destructive">{errors.email}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="b-password">Password</Label>
                   <div className="relative">
-                    <Input id="b-password" type={showPassword ? "text" : "password"} placeholder="Min. 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({...p, password: ""})); }} required className="pr-10" />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" tabIndex={-1}>
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    <Input id="b-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? "b-password-error" : undefined} type={showPassword ? "text" : "password"} placeholder="Min. 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({...p, password: ""})); }} required className="pr-10" />
+                    <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                      {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                     </button>
                   </div>
-                  {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}
+                  {errors.password && <p id="b-password-error" role="alert" className="text-xs text-destructive">{errors.password}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="b-confirm">Confirm Password</Label>
-                  <Input id="b-confirm" type="password" placeholder="Confirm password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setErrors((p) => ({...p, confirmPassword: ""})); }} required />
-                  {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword}</p>}
+                  <Input id="b-confirm" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? "b-confirm-error" : undefined} type="password" placeholder="Confirm password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setErrors((p) => ({...p, confirmPassword: ""})); }} required />
+                  {errors.confirmPassword && <p id="b-confirm-error" role="alert" className="text-xs text-destructive">{errors.confirmPassword}</p>}
                 </div>
                 <Button type="submit" className="w-full h-11 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
@@ -215,13 +215,13 @@ export default function BrokerRegisterPage() {
             <form onSubmit={handleStep2} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="bd-name">Company Name *</Label>
-                <Input id="bd-name" placeholder="e.g., NYC Business Sales" value={brokerForm.brokerageName} onChange={(e) => updateBrokerField("brokerageName", e.target.value)} />
-                {errors.brokerageName && <p className="text-xs text-destructive">{errors.brokerageName}</p>}
+                <Input id="bd-name" aria-invalid={!!errors.brokerageName} aria-describedby={errors.brokerageName ? "bd-name-error" : undefined} placeholder="e.g., NYC Business Sales" value={brokerForm.brokerageName} onChange={(e) => updateBrokerField("brokerageName", e.target.value)} />
+                {errors.brokerageName && <p id="bd-name-error" role="alert" className="text-xs text-destructive">{errors.brokerageName}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="bd-phone">Company Phone *</Label>
-                <Input id="bd-phone" type="tel" placeholder="(212) 555-0100" value={brokerForm.brokeragePhone} onChange={(e) => updateBrokerField("brokeragePhone", e.target.value)} />
-                {errors.brokeragePhone && <p className="text-xs text-destructive">{errors.brokeragePhone}</p>}
+                <Input id="bd-phone" aria-invalid={!!errors.brokeragePhone} aria-describedby={errors.brokeragePhone ? "bd-phone-error" : undefined} type="tel" placeholder="(212) 555-0100" value={brokerForm.brokeragePhone} onChange={(e) => updateBrokerField("brokeragePhone", e.target.value)} />
+                {errors.brokeragePhone && <p id="bd-phone-error" role="alert" className="text-xs text-destructive">{errors.brokeragePhone}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="bd-website">Company Website</Label>
@@ -233,11 +233,11 @@ export default function BrokerRegisterPage() {
               </div>
               <div className="space-y-3 pt-2">
                 <p className="text-sm font-medium text-muted-foreground">Social Media (optional)</p>
-                <Input placeholder="LinkedIn URL" value={brokerForm.linkedinUrl} onChange={(e) => updateBrokerField("linkedinUrl", e.target.value)} />
-                <Input placeholder="Instagram URL" value={brokerForm.instagramUrl} onChange={(e) => updateBrokerField("instagramUrl", e.target.value)} />
-                <Input placeholder="Twitter / X URL" value={brokerForm.twitterUrl} onChange={(e) => updateBrokerField("twitterUrl", e.target.value)} />
-                <Input placeholder="Facebook URL" value={brokerForm.facebookUrl} onChange={(e) => updateBrokerField("facebookUrl", e.target.value)} />
-                <Input placeholder="TikTok URL" value={brokerForm.tiktokUrl} onChange={(e) => updateBrokerField("tiktokUrl", e.target.value)} />
+                <Input aria-label="LinkedIn URL" placeholder="LinkedIn URL" value={brokerForm.linkedinUrl} onChange={(e) => updateBrokerField("linkedinUrl", e.target.value)} />
+                <Input aria-label="Instagram URL" placeholder="Instagram URL" value={brokerForm.instagramUrl} onChange={(e) => updateBrokerField("instagramUrl", e.target.value)} />
+                <Input aria-label="Twitter / X URL" placeholder="Twitter / X URL" value={brokerForm.twitterUrl} onChange={(e) => updateBrokerField("twitterUrl", e.target.value)} />
+                <Input aria-label="Facebook URL" placeholder="Facebook URL" value={brokerForm.facebookUrl} onChange={(e) => updateBrokerField("facebookUrl", e.target.value)} />
+                <Input aria-label="TikTok URL" placeholder="TikTok URL" value={brokerForm.tiktokUrl} onChange={(e) => updateBrokerField("tiktokUrl", e.target.value)} />
               </div>
               <Button type="submit" className="w-full h-11 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold mt-2" disabled={isLoading}>
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}

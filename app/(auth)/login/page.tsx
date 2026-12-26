@@ -180,7 +180,7 @@ function LoginPageContent() {
           {/* Email/Password form */}
           <form onSubmit={handleCredentialsLogin} className="space-y-4">
             {formError && (
-              <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+              <div id="login-form-error" role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
                 {formError}
               </div>
             )}
@@ -189,6 +189,7 @@ function LoginPageContent() {
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
+                aria-describedby={formError ? "login-form-error" : undefined}
                 type="email"
                 placeholder="you@example.com"
                 value={email}
@@ -208,6 +209,7 @@ function LoginPageContent() {
               <div className="relative">
                 <Input
                   id="password"
+                  aria-describedby={formError ? "login-form-error" : undefined}
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={password}
@@ -218,11 +220,10 @@ function LoginPageContent() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  tabIndex={-1}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                 </button>
               </div>
             </div>

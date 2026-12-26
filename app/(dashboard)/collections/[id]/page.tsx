@@ -1037,6 +1037,7 @@ export default function CollectionDetailPage() {
           {editingName && !isAssignedClient ? (
             <div className="flex items-center gap-2 max-w-md">
               <Input
+                aria-label="Collection name"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 className="text-2xl font-bold h-auto py-1"
@@ -1048,6 +1049,7 @@ export default function CollectionDetailPage() {
               />
               <Button
                 size="sm"
+                aria-label="Save collection name"
                 onClick={handleSaveName}
                 disabled={isSavingEdit}
               >
@@ -1060,6 +1062,7 @@ export default function CollectionDetailPage() {
               <Button
                 size="sm"
                 variant="ghost"
+                aria-label="Cancel editing name"
                 onClick={() => setEditingName(false)}
               >
                 <X className="size-3.5" />
@@ -1084,6 +1087,7 @@ export default function CollectionDetailPage() {
           {editingDesc && !isAssignedClient ? (
             <div className="max-w-md space-y-2">
               <Textarea
+                aria-label="Collection description"
                 value={editDesc}
                 onChange={(e) => setEditDesc(e.target.value)}
                 placeholder="Add a description..."
@@ -1245,7 +1249,7 @@ export default function CollectionDetailPage() {
           value={sortBy}
           onValueChange={(v) => setSortBy(v as SortKey)}
         >
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-48" aria-label="Sort by">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -1443,6 +1447,7 @@ export default function CollectionDetailPage() {
               {/* Add note */}
               <div className="flex gap-2">
                 <Textarea
+                  aria-label="Add a note"
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
                   placeholder="Add a note..."
@@ -1567,7 +1572,7 @@ export default function CollectionDetailPage() {
             {/* Public sharing toggle */}
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm font-medium">
+                <Label htmlFor="collection-public-sharing" className="text-sm font-medium">
                   Public Sharing
                 </Label>
                 <p className="text-xs text-muted-foreground">
@@ -1575,6 +1580,7 @@ export default function CollectionDetailPage() {
                 </p>
               </div>
               <Switch
+                id="collection-public-sharing"
                 checked={isPubliclyShared}
                 onCheckedChange={handleToggleSharing}
                 disabled={isTogglingShare}
@@ -1585,6 +1591,7 @@ export default function CollectionDetailPage() {
             {isPubliclyShared && shareUrl && (
               <div className="flex items-center gap-2">
                 <Input
+                  aria-label="Share link"
                   value={shareUrl}
                   readOnly
                   className="text-xs"
@@ -1715,12 +1722,14 @@ export default function CollectionDetailPage() {
                             Add new client
                           </p>
                           <Input
+                            aria-label="New client name"
                             placeholder="Name"
                             value={newClientName}
                             onChange={(e) => setNewClientName(e.target.value)}
                             className="text-xs h-8"
                           />
                           <Input
+                            aria-label="New client email"
                             placeholder="Email"
                             type="email"
                             value={newClientEmail}
@@ -1775,11 +1784,11 @@ export default function CollectionDetailPage() {
                 and signs up to request collaboration. */}
             {!isBroker && (
               <div className="border-t pt-4 space-y-3">
-                <Label className="text-sm font-medium">
+                <Label htmlFor="collections-invite-collaborator" className="text-sm font-medium">
                   Invite Collaborator
                 </Label>
                 <div className="flex items-center gap-2">
-                  <Input
+                  <Input id="collections-invite-collaborator"
                     placeholder="Email address"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
@@ -1789,7 +1798,7 @@ export default function CollectionDetailPage() {
                     value={inviteRole}
                     onValueChange={setInviteRole}
                   >
-                    <SelectTrigger className="w-28">
+                    <SelectTrigger className="w-28" aria-label="Collaborator role">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1799,6 +1808,7 @@ export default function CollectionDetailPage() {
                   </Select>
                   <Button
                     size="sm"
+                    aria-label="Send invite"
                     onClick={handleInvite}
                     disabled={!inviteEmail.trim() || isInviting}
                   >
@@ -1849,7 +1859,7 @@ export default function CollectionDetailPage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0"
-                        title="Revoke access"
+                        title="Revoke access" aria-label="Revoke access"
                         onClick={() => handleRemoveCollaborator(collab.user.id)}
                       >
                         <X className="size-3.5" />
@@ -1929,6 +1939,7 @@ function CollectionListingCard({
       {compareMode && (
         <div className="absolute left-3 top-3 z-20">
           <Checkbox
+            aria-label={`Select ${listing.title} to compare`}
             checked={isSelected}
             onCheckedChange={onToggleSelect}
             className="bg-white/90 backdrop-blur-sm"
@@ -1946,7 +1957,7 @@ function CollectionListingCard({
             onRemove();
           }}
           className="absolute right-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-red-500/90 text-white opacity-0 group-hover/card:opacity-100 transition-opacity backdrop-blur-sm shadow"
-          title="Remove from collection"
+          title="Remove from collection" aria-label="Remove from collection"
         >
           <X className="size-3.5" />
         </button>
@@ -2028,6 +2039,8 @@ function CollectionListingCard({
             }}
             className="p-0.5 hover:scale-110 transition-transform"
             title={`Rate ${star} star${star !== 1 ? "s" : ""}`}
+            aria-label={`Rate ${star} star${star !== 1 ? "s" : ""}`}
+            aria-pressed={personalRating === star}
           >
             <Star
               className={`size-4 ${
@@ -2079,7 +2092,7 @@ function NoteItem({
         type="button"
         onClick={onDelete}
         className="opacity-0 group-hover/note:opacity-100 transition-opacity text-muted-foreground hover:text-destructive p-0.5 shrink-0"
-        title="Delete note"
+        title="Delete note" aria-label="Delete note"
       >
         <Trash2 className="size-3" />
       </button>

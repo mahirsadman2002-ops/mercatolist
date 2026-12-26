@@ -159,6 +159,12 @@ export function Footer() {
               >
                 Terms of Service
               </Link>
+              <Link
+                href="/accessibility"
+                className="text-xs text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors"
+              >
+                Accessibility
+              </Link>
             </div>
           </div>
         </div>

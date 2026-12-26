@@ -283,6 +283,7 @@ export function MessageThread({
       <div className="border-t bg-background px-4 py-3">
         <div className="flex items-end gap-2">
           <Textarea
+            aria-label="Message"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -292,6 +293,7 @@ export function MessageThread({
           />
           <Button
             size="icon"
+            aria-label="Send message"
             onClick={handleSend}
             disabled={!newMessage.trim() || isSending}
             className="shrink-0"

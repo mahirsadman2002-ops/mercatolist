@@ -166,6 +166,7 @@ function VerifyEmailPageContent() {
                 <div className="flex gap-2">
                   <Input
                     type="email"
+                    aria-label="Email address"
                     placeholder="your@email.com"
                     value={resendEmail}
                     onChange={(e) => setResendEmail(e.target.value)}
@@ -192,6 +193,7 @@ function VerifyEmailPageContent() {
                 <div className="flex gap-2">
                   <Input
                     type="email"
+                    aria-label="Email address"
                     placeholder="your@email.com"
                     value={resendEmail}
                     onChange={(e) => setResendEmail(e.target.value)}

@@ -109,9 +109,14 @@ export default async function ListingsPage({
     : { initialListings: null, initialPagination: null };
 
   return (
-    <ListingsClient
-      initialListings={initialListings}
-      initialPagination={initialPagination}
-    />
+    <>
+      {/* The page's main heading, for screen readers and search engines; the
+          visual design starts straight at the search bar. */}
+      <h1 className="sr-only">Businesses for Sale in New York City</h1>
+      <ListingsClient
+        initialListings={initialListings}
+        initialPagination={initialPagination}
+      />
+    </>
   );
 }

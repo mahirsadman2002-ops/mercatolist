@@ -170,6 +170,46 @@ export function PhotoGallery({
   // Keyboard navigation
   // -----------------------------------------------------------------------
 
+  // Keyboard focus follows the lightbox: move into it when it opens, keep Tab
+  // inside it while it is open, and return to where the person was on close.
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const dialog = lightboxRef.current;
+    if (!dialog) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const focusable = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+    (focusable()[0] ?? dialog).focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialog.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previous?.focus?.();
+    };
+  }, [lightboxOpen]);
+
   useEffect(() => {
     if (!lightboxOpen) return;
 
@@ -478,6 +518,8 @@ export function PhotoGallery({
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm"
+          ref={lightboxRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label="Photo gallery lightbox"

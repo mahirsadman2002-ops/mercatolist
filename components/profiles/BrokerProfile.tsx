@@ -254,8 +254,9 @@ export function BrokerProfile({ broker, currentUserId: currentUserIdProp }: Brok
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                aria-label="Instagram (opens in a new tab)"
               >
-                <Instagram className="h-4 w-4" />
+                <Instagram className="h-4 w-4" aria-hidden="true" />
               </a>
             )}
             {broker.linkedinUrl && (
@@ -264,8 +265,9 @@ export function BrokerProfile({ broker, currentUserId: currentUserIdProp }: Brok
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                aria-label="LinkedIn (opens in a new tab)"
               >
-                <Linkedin className="h-4 w-4" />
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
               </a>
             )}
           </div>

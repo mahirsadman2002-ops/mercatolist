@@ -165,14 +165,14 @@ export function Header() {
           <ThemeToggle className="text-primary-foreground/80 hover:text-primary-foreground" />
           {user ? (
             <>
-              <Link href="/saved">
-                <Button variant="ghost" size="icon" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-                  <Heart className="h-5 w-5" />
+              <Link href="/saved" aria-label="Saved listings">
+                <Button variant="ghost" size="icon" aria-label="Saved listings" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
+                  <Heart className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </Link>
-              <Link href="/inquiries" className="relative">
-                <Button variant="ghost" size="icon" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-                  <MessageSquare className="h-5 w-5" />
+              <Link href="/inquiries" className="relative" aria-label={unreadCount > 0 ? `Inquiries, ${unreadCount} unread` : "Inquiries"}>
+                <Button variant="ghost" size="icon" aria-label={unreadCount > 0 ? `Inquiries, ${unreadCount} unread` : "Inquiries"} className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
+                  <MessageSquare className="h-5 w-5" aria-hidden="true" />
                   {unreadCount > 0 && (
                     <Badge
                       variant="destructive"
@@ -327,8 +327,8 @@ export function Header() {
           )}
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10 relative">
-              <Menu className="h-6 w-6" />
+            <Button variant="ghost" size="icon" aria-label="Open menu" className="text-primary-foreground hover:bg-primary-foreground/10 relative">
+              <Menu className="h-6 w-6" aria-hidden="true" />
             </Button>
           </SheetTrigger>
           <SheetContent

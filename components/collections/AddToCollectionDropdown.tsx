@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useId } from "react";
 import {
   FolderPlus,
   Search,
@@ -41,6 +41,7 @@ export function AddToCollectionDropdown({
   trigger,
   onDone,
 }: AddToCollectionDropdownProps) {
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [search, setSearch] = useState("");
@@ -160,6 +161,7 @@ export function AddToCollectionDropdown({
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
+              aria-label="Search collections"
               placeholder="Search collections..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -185,11 +187,12 @@ export function AddToCollectionDropdown({
                 <button
                   key={col.id}
                   type="button"
+                  aria-pressed={isIn}
                   onClick={() => handleToggle(col.id, isIn)}
                   disabled={togglingId === col.id}
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-muted/50 transition-colors disabled:opacity-50"
                 >
-                  <Checkbox checked={isIn} className="pointer-events-none" />
+                  <Checkbox checked={isIn} className="pointer-events-none" aria-hidden="true" tabIndex={-1} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium truncate">{col.name}</p>
                     <p className="text-[10px] text-muted-foreground">
@@ -210,9 +213,9 @@ export function AddToCollectionDropdown({
         <div className="border-t">
           {showCreate ? (
             <div className="space-y-2 p-3">
-              <Label className="text-xs">Collection name</Label>
+              <Label htmlFor={`${uid}-collection-name`} className="text-xs">Collection name</Label>
               <div className="flex gap-2">
-                <Input
+                <Input id={`${uid}-collection-name`}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="My Collection"
@@ -223,6 +226,7 @@ export function AddToCollectionDropdown({
                 />
                 <Button
                   size="sm"
+                  aria-label="Create collection"
                   onClick={handleCreate}
                   disabled={!newName.trim() || creating}
                   className="h-8 px-3"
@@ -236,6 +240,7 @@ export function AddToCollectionDropdown({
                 <Button
                   size="sm"
                   variant="ghost"
+                  aria-label="Cancel"
                   onClick={() => setShowCreate(false)}
                   className="h-8 px-2"
                 >

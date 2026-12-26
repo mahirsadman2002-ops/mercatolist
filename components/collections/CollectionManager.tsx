@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useId } from "react";
 import { Loader2, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "next-auth/react";
@@ -35,6 +35,7 @@ export function CollectionManager({
   const { data: session } = useSession();
   const isBroker = session?.user?.role === "BROKER";
 
+  const uid = useId();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [assignToClient, setAssignToClient] = useState(false);
@@ -100,8 +101,8 @@ export function CollectionManager({
 
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label>Collection Name <span className="text-destructive">*</span></Label>
-            <Input
+            <Label htmlFor={`${uid}-collection-name`}>Collection Name <span className="text-destructive">*</span></Label>
+            <Input id={`${uid}-collection-name`}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Manhattan Restaurants"
@@ -109,8 +110,8 @@ export function CollectionManager({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description (optional)</Label>
-            <Textarea
+            <Label htmlFor={`${uid}-description`}>Description (optional)</Label>
+            <Textarea id={`${uid}-description`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What's this collection for?"
@@ -122,6 +123,7 @@ export function CollectionManager({
             <>
               <div className="flex items-center gap-3 rounded-lg border p-3">
                 <Switch
+                  aria-label="Assign to client"
                   checked={assignToClient}
                   onCheckedChange={setAssignToClient}
                 />
@@ -136,16 +138,16 @@ export function CollectionManager({
               {assignToClient && (
                 <div className="space-y-3 rounded-lg border p-3">
                   <div className="space-y-1.5">
-                    <Label>Client Name</Label>
-                    <Input
+                    <Label htmlFor={`${uid}-client-name`}>Client Name</Label>
+                    <Input id={`${uid}-client-name`}
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder="John Smith"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Client Email</Label>
-                    <Input
+                    <Label htmlFor={`${uid}-client-email`}>Client Email</Label>
+                    <Input id={`${uid}-client-email`}
                       type="email"
                       value={clientEmail}
                       onChange={(e) => setClientEmail(e.target.value)}
@@ -153,8 +155,8 @@ export function CollectionManager({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Client Phone (optional)</Label>
-                    <Input
+                    <Label htmlFor={`${uid}-client-phone`}>Client Phone (optional)</Label>
+                    <Input id={`${uid}-client-phone`}
                       type="tel"
                       value={clientPhone}
                       onChange={(e) => setClientPhone(e.target.value)}

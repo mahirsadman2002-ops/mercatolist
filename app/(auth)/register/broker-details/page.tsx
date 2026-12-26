@@ -171,11 +171,11 @@ export default function BrokerDetailsPage() {
             <div className="space-y-3 pt-2">
               <p className="text-sm font-medium text-muted-foreground">Social Media (optional)</p>
               <div className="grid gap-3">
-                <Input placeholder="LinkedIn URL" value={form.linkedinUrl} onChange={(e) => updateField("linkedinUrl", e.target.value)} />
-                <Input placeholder="Instagram URL" value={form.instagramUrl} onChange={(e) => updateField("instagramUrl", e.target.value)} />
-                <Input placeholder="Twitter / X URL" value={form.twitterUrl} onChange={(e) => updateField("twitterUrl", e.target.value)} />
-                <Input placeholder="Facebook URL" value={form.facebookUrl} onChange={(e) => updateField("facebookUrl", e.target.value)} />
-                <Input placeholder="TikTok URL" value={form.tiktokUrl} onChange={(e) => updateField("tiktokUrl", e.target.value)} />
+                <Input aria-label="LinkedIn URL" placeholder="LinkedIn URL" value={form.linkedinUrl} onChange={(e) => updateField("linkedinUrl", e.target.value)} />
+                <Input aria-label="Instagram URL" placeholder="Instagram URL" value={form.instagramUrl} onChange={(e) => updateField("instagramUrl", e.target.value)} />
+                <Input aria-label="Twitter / X URL" placeholder="Twitter / X URL" value={form.twitterUrl} onChange={(e) => updateField("twitterUrl", e.target.value)} />
+                <Input aria-label="Facebook URL" placeholder="Facebook URL" value={form.facebookUrl} onChange={(e) => updateField("facebookUrl", e.target.value)} />
+                <Input aria-label="TikTok URL" placeholder="TikTok URL" value={form.tiktokUrl} onChange={(e) => updateField("tiktokUrl", e.target.value)} />
               </div>
             </div>
 

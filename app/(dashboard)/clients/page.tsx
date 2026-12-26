@@ -573,20 +573,20 @@ export default function ClientsPage() {
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="clients-name">
                   Name <span className="text-destructive">*</span>
                 </Label>
-                <Input
+                <Input id="clients-name"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="John Smith"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="clients-email">
                   Email <span className="text-destructive">*</span>
                 </Label>
-                <Input
+                <Input id="clients-email"
                   type="email"
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
@@ -597,8 +597,8 @@ export default function ClientsPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Phone</Label>
-                <Input
+                <Label htmlFor="clients-phone">Phone</Label>
+                <Input id="clients-phone"
                   type="tel"
                   value={formPhone}
                   onChange={(e) => setFormPhone(e.target.value)}
@@ -606,8 +606,8 @@ export default function ClientsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Company</Label>
-                <Input
+                <Label htmlFor="clients-company">Company</Label>
+                <Input id="clients-company"
                   value={formCompany}
                   onChange={(e) => setFormCompany(e.target.value)}
                   placeholder="Acme Corp"
@@ -695,8 +695,8 @@ export default function ClientsPage() {
 
             {/* Notes */}
             <div className="space-y-1.5">
-              <Label>Notes</Label>
-              <Textarea
+              <Label htmlFor="clients-notes">Notes</Label>
+              <Textarea id="clients-notes"
                 value={formNotes}
                 onChange={(e) => setFormNotes(e.target.value)}
                 placeholder="Any notes about this client's preferences or situation..."
@@ -762,10 +762,10 @@ export default function ClientsPage() {
           <div className="space-y-4 py-2">
             {/* Search */}
             <div className="space-y-1.5">
-              <Label>Search Listings</Label>
+              <Label htmlFor="clients-search-listings">Search Listings</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <Input
+                <Input id="clients-search-listings"
                   className="pl-9"
                   value={listingSearchQuery}
                   onChange={(e) => setListingSearchQuery(e.target.value)}
@@ -840,8 +840,8 @@ export default function ClientsPage() {
 
             {/* Personal message */}
             <div className="space-y-1.5">
-              <Label>Personal Message (optional)</Label>
-              <Textarea
+              <Label htmlFor="clients-personal-message">Personal Message (optional)</Label>
+              <Textarea id="clients-personal-message"
                 value={sendMessage}
                 onChange={(e) => setSendMessage(e.target.value)}
                 placeholder="Add a note for your client..."

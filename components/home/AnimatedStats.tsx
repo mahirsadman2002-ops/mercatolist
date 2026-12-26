@@ -22,6 +22,11 @@ function AnimatedNumber({ target, inView }: { target: number; inView: boolean })
 
   useEffect(() => {
     if (!inView) return;
+    // No count-up for people who asked their system to reduce motion.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCurrent(target);
+      return;
+    }
     const duration = 1500;
     const startTime = performance.now();
 

@@ -201,6 +201,7 @@ export function SearchBar({
         <div className="relative flex-1" ref={wrapperRef}>
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Search businesses"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
@@ -240,6 +241,7 @@ export function SearchBar({
       <div className="relative flex-1" ref={variant === "hero" ? wrapperRef : undefined}>
         <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input
+          aria-label="Search businesses"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}

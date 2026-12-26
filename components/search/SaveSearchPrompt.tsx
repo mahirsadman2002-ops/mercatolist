@@ -69,9 +69,10 @@ export function SaveSearchPrompt({ criteria, hasSearched }: SaveSearchPromptProp
         <button
           type="button"
           onClick={() => setDismissed(true)}
+          aria-label="Dismiss"
           className="text-muted-foreground hover:text-foreground transition-colors"
         >
-          <X className="size-4" />
+          <X className="size-4" aria-hidden="true" />
         </button>
       </div>
     </div>

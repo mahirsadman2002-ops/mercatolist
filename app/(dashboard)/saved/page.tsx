@@ -161,8 +161,8 @@ export default function SavedListingsPage() {
           {/* Sort */}
           <div className="flex items-center justify-end">
             <Select value={sort} onValueChange={setSort}>
-              <SelectTrigger className="w-[180px]">
-                <ArrowUpDown className="size-3.5 mr-1.5" />
+              <SelectTrigger className="w-[180px]" aria-label="Sort saved listings">
+                <ArrowUpDown className="size-3.5 mr-1.5" aria-hidden="true" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -177,6 +177,7 @@ export default function SavedListingsPage() {
           <div className="flex items-center gap-3 border-b pb-3">
             <div className="flex items-center gap-2">
               <Checkbox
+                aria-label="Select all saved listings"
                 checked={
                   selectedIds.size === savedListings.length &&
                   savedListings.length > 0
@@ -229,6 +230,7 @@ export default function SavedListingsPage() {
                 {selectedIds.size > 0 && (
                   <div className="absolute top-4 left-4 z-20">
                     <Checkbox
+                      aria-label={`Select ${saved.listing.title}`}
                       checked={selectedIds.has(saved.listing.id)}
                       onCheckedChange={() => toggleSelect(saved.listing.id)}
                       onClick={(e) => e.stopPropagation()}

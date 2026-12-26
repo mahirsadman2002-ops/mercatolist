@@ -360,11 +360,11 @@ export default function AdvisorDetailsPage() {
               <div className="space-y-3">
                 <p className="text-sm font-medium text-muted-foreground">Social Media (optional)</p>
                 <div className="grid gap-3">
-                  <Input placeholder="LinkedIn URL" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} />
-                  <Input placeholder="Instagram URL" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} />
-                  <Input placeholder="Twitter / X URL" value={twitterUrl} onChange={(e) => setTwitterUrl(e.target.value)} />
-                  <Input placeholder="Facebook URL" value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} />
-                  <Input placeholder="TikTok URL" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} />
+                  <Input aria-label="LinkedIn URL" placeholder="LinkedIn URL" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} />
+                  <Input aria-label="Instagram URL" placeholder="Instagram URL" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} />
+                  <Input aria-label="Twitter / X URL" placeholder="Twitter / X URL" value={twitterUrl} onChange={(e) => setTwitterUrl(e.target.value)} />
+                  <Input aria-label="Facebook URL" placeholder="Facebook URL" value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} />
+                  <Input aria-label="TikTok URL" placeholder="TikTok URL" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} />
                 </div>
               </div>
 

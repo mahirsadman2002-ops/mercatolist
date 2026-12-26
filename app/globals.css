@@ -214,3 +214,26 @@
   background-size: cover;
   background-position: center 40%;
 }
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* People who turn on "reduce motion" in their system settings get the */
+/* same pages without movement: content is simply there.               */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .scroll-reveal,
+  .scroll-reveal-stagger > * {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -348,6 +348,7 @@ export default function SavedSearchesPage() {
               <Card key={search.id}>
                 <CardContent className="flex items-center gap-4 p-4">
                   <Switch
+                    aria-label={`Saved search alerts for ${displayName}`}
                     checked={search.isActive}
                     onCheckedChange={() => handleToggle(search.id)}
                   />
@@ -497,9 +498,10 @@ export default function SavedSearchesPage() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-destructive hover:text-destructive"
+                      aria-label={`Delete saved search ${displayName}`}
                       onClick={() => setDeleteId(search.id)}
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-3.5" aria-hidden="true" />
                     </Button>
                   </div>
                 </CardContent>
@@ -520,8 +522,8 @@ export default function SavedSearchesPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>Search Name (optional)</Label>
-              <Input
+              <Label htmlFor="savedsearches-search-name">Search Name (optional)</Label>
+              <Input id="savedsearches-search-name"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="e.g., Restaurants in Brooklyn"
@@ -539,9 +541,9 @@ export default function SavedSearchesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Borough</Label>
+                <Label htmlFor="savedsearches-borough">Borough</Label>
                 <Select value={formBorough} onValueChange={setFormBorough}>
-                  <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
+                  <SelectTrigger id="savedsearches-borough"><SelectValue placeholder="Any" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="__all__">Any Borough</SelectItem>
                     {BOROUGHS.map((b) => (
@@ -554,8 +556,8 @@ export default function SavedSearchesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Min Price</Label>
-                <Input
+                <Label htmlFor="savedsearches-min-price">Min Price</Label>
+                <Input id="savedsearches-min-price"
                   type="number"
                   value={formPriceMin}
                   onChange={(e) => setFormPriceMin(e.target.value)}
@@ -563,8 +565,8 @@ export default function SavedSearchesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Max Price</Label>
-                <Input
+                <Label htmlFor="savedsearches-max-price">Max Price</Label>
+                <Input id="savedsearches-max-price"
                   type="number"
                   value={formPriceMax}
                   onChange={(e) => setFormPriceMax(e.target.value)}
@@ -575,9 +577,9 @@ export default function SavedSearchesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Check frequency</Label>
+                <Label htmlFor="savedsearches-check-frequency">Check frequency</Label>
                 <Select value={formCheckFreq} onValueChange={setFormCheckFreq}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="savedsearches-check-frequency"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="DAILY">Daily</SelectItem>
                     <SelectItem value="WEEKLY">Weekly</SelectItem>
@@ -585,9 +587,9 @@ export default function SavedSearchesPage() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Email frequency</Label>
+                <Label htmlFor="savedsearches-email-frequency">Email frequency</Label>
                 <Select value={formEmailFreq} onValueChange={setFormEmailFreq}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="savedsearches-email-frequency"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="IMMEDIATELY">Immediately</SelectItem>
                     <SelectItem value="DAILY_DIGEST">Daily digest</SelectItem>

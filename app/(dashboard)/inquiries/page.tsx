@@ -250,6 +250,7 @@ function AnonymousInquiryDetail({
             variant="ghost"
             size="icon"
             className="lg:hidden shrink-0"
+            aria-label="Back to inquiries"
             onClick={onBack}
           >
             <ArrowLeft className="size-4" />
@@ -572,6 +573,7 @@ function InquiriesPageContent() {
                       variant="ghost"
                       size="icon"
                       className="lg:hidden shrink-0"
+                      aria-label="Back to inquiries"
                       onClick={() => setSelectedId(null)}
                     >
                       <ArrowLeft className="size-4" />

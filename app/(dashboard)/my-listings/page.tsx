@@ -394,6 +394,8 @@ export default function MyListingsPage() {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 shrink-0"
+                    aria-label={isExpanded ? "Hide listing details" : "Show listing details"}
+                    aria-expanded={isExpanded}
                     onClick={() =>
                       setExpandedId(isExpanded ? null : listing.id)
                     }
@@ -412,8 +414,9 @@ export default function MyListingsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 shrink-0"
+                        aria-label="Listing actions"
                       >
-                        <MoreHorizontal className="h-4 w-4" />
+                        <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -559,9 +562,9 @@ export default function MyListingsPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>New Status</Label>
+              <Label htmlFor="mylistings-new-status">New Status</Label>
               <Select value={newStatus} onValueChange={setNewStatus}>
-                <SelectTrigger>
+                <SelectTrigger id="mylistings-new-status">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -577,8 +580,8 @@ export default function MyListingsPage() {
             {newStatus === "SOLD" && (
               <>
                 <div className="space-y-2">
-                  <Label>Sold Price (optional)</Label>
-                  <Input
+                  <Label htmlFor="mylistings-sold-price">Sold Price (optional)</Label>
+                  <Input id="mylistings-sold-price"
                     type="number"
                     placeholder="e.g. 500000"
                     value={soldPrice}
@@ -586,8 +589,8 @@ export default function MyListingsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Sold Date (optional)</Label>
-                  <Input
+                  <Label htmlFor="mylistings-sold-date">Sold Date (optional)</Label>
+                  <Input id="mylistings-sold-date"
                     type="date"
                     value={soldDate}
                     onChange={(e) => setSoldDate(e.target.value)}

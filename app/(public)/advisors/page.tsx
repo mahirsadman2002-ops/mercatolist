@@ -131,6 +131,7 @@ export default function AdvisorsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Search advisors by name or company"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or company..."
@@ -138,7 +139,7 @@ export default function AdvisorsPage() {
           />
         </div>
         <Select value={borough} onValueChange={setBorough}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48" aria-label="Filter by borough">
             <SelectValue placeholder="All Boroughs" />
           </SelectTrigger>
           <SelectContent>
@@ -159,7 +160,7 @@ export default function AdvisorsPage() {
           />
         </div>
         <Select value={sort} onValueChange={setSort}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48" aria-label="Sort advisors">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

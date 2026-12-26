@@ -197,8 +197,8 @@ export default function CompleteProfilePage() {
               </div>
               <div className="space-y-2 pt-1">
                 <p className="text-sm text-muted-foreground">Social Media (optional)</p>
-                <Input placeholder="LinkedIn URL" value={brokerForm.linkedinUrl} onChange={(e) => updateBrokerField("linkedinUrl", e.target.value)} />
-                <Input placeholder="Instagram URL" value={brokerForm.instagramUrl} onChange={(e) => updateBrokerField("instagramUrl", e.target.value)} />
+                <Input aria-label="LinkedIn URL" placeholder="LinkedIn URL" value={brokerForm.linkedinUrl} onChange={(e) => updateBrokerField("linkedinUrl", e.target.value)} />
+                <Input aria-label="Instagram URL" placeholder="Instagram URL" value={brokerForm.instagramUrl} onChange={(e) => updateBrokerField("instagramUrl", e.target.value)} />
               </div>
             </div>
           )}

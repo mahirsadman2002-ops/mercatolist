@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useId } from "react";
 import { Star, ShoppingBag, Briefcase, Handshake, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +56,7 @@ export function ReviewForm({
   const [experienceType, setExperienceType] = useState<ExperienceType | null>(
     null,
   );
+  const uid = useId();
   const [businessCategory, setBusinessCategory] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [businessAddress, setBusinessAddress] = useState("");
@@ -195,16 +196,16 @@ export function ReviewForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Business name (optional)</Label>
-              <Input
+              <Label htmlFor={`${uid}-business-name`}>Business name (optional)</Label>
+              <Input id={`${uid}-business-name`}
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="e.g. Joe's Pizza"
               />
             </div>
             <div className="space-y-2">
-              <Label>Year of transaction (optional)</Label>
-              <Input
+              <Label htmlFor={`${uid}-year-of-transaction`}>Year of transaction (optional)</Label>
+              <Input id={`${uid}-year-of-transaction`}
                 type="number"
                 min="1900"
                 max={currentYear + 1}
@@ -214,16 +215,16 @@ export function ReviewForm({
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label>Address (optional)</Label>
-              <Input
+              <Label htmlFor={`${uid}-address`}>Address (optional)</Label>
+              <Input id={`${uid}-address`}
                 value={businessAddress}
                 onChange={(e) => setBusinessAddress(e.target.value)}
                 placeholder="e.g. 123 Main St, Brooklyn, NY"
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label>Sale price (optional, USD)</Label>
-              <Input
+              <Label htmlFor={`${uid}-sale-price-optional-usd`}>Sale price (optional, USD)</Label>
+              <Input id={`${uid}-sale-price-optional-usd`}
                 type="number"
                 min="0"
                 value={transactionPrice}
@@ -249,10 +250,10 @@ export function ReviewForm({
 
       {/* Rating */}
       <div className="space-y-2">
-        <Label>
+        <Label id={`${uid}-rating-label`}>
           Rating <span className="text-destructive">*</span>
         </Label>
-        <div className="flex items-center gap-1">
+        <div role="group" aria-labelledby={`${uid}-rating-label`} className="flex items-center gap-1">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
@@ -262,6 +263,7 @@ export function ReviewForm({
               onMouseLeave={() => setHoverRating(0)}
               className="p-0.5"
               aria-label={`${star} star${star === 1 ? "" : "s"}`}
+              aria-pressed={rating === star}
             >
               <Star
                 className={cn(
@@ -278,8 +280,8 @@ export function ReviewForm({
 
       {/* Text */}
       <div className="space-y-2">
-        <Label>Your review (optional)</Label>
-        <Textarea
+        <Label htmlFor={`${uid}-your-review`}>Your review (optional)</Label>
+        <Textarea id={`${uid}-your-review`}
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, 2000))}
           placeholder="Tell others what stood out about working with this advisor..."

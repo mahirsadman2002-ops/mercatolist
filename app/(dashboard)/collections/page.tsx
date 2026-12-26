@@ -481,16 +481,16 @@ export default function CollectionsPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>Name</Label>
-              <Input
+              <Label htmlFor="collections-name">Name</Label>
+              <Input id="collections-name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="My Collection"
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Description (optional)</Label>
-              <Textarea
+              <Label htmlFor="collections-description">Description (optional)</Label>
+              <Textarea id="collections-description"
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
                 placeholder="What's this collection for?"

@@ -743,6 +743,7 @@ export default function SettingsPage() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*,.heic,.heif"
+                aria-label="Upload profile photo"
                 onChange={handleFileSelect}
                 className="hidden"
               />
@@ -773,8 +774,8 @@ export default function SettingsPage() {
           <Separator />
 
           <div className="space-y-2">
-            <Label>Display Name</Label>
-            <Input
+            <Label htmlFor="settings-display-name">Display Name</Label>
+            <Input id="settings-display-name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder={profile?.name || "Your display name"}
@@ -782,16 +783,16 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-2">
-            <Label>Email</Label>
-            <Input value={profile?.email || ""} disabled />
+            <Label htmlFor="settings-email">Email</Label>
+            <Input id="settings-email" value={profile?.email || ""} disabled />
             <p className="text-xs text-muted-foreground">
               Email cannot be changed.
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label>Phone</Label>
-            <Input
+            <Label htmlFor="settings-phone">Phone</Label>
+            <Input id="settings-phone"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="(555) 123-4567"
@@ -799,8 +800,8 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-2">
-            <Label>Bio ({bio.length}/1000)</Label>
-            <Textarea
+            <Label htmlFor="settings-bio">Bio ({bio.length}/1000)</Label>
+            <Textarea id="settings-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value.slice(0, 1000))}
               placeholder="Tell us about yourself..."
@@ -824,33 +825,33 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="settings-company-name" className="flex items-center gap-2">
                 <Building2 className="h-4 w-4" />
                 Company Name
               </Label>
-              <Input
+              <Input id="settings-company-name"
                 value={brokerageName}
                 onChange={(e) => setBrokerageName(e.target.value)}
                 placeholder="Your Company LLC"
               />
             </div>
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="settings-company-website" className="flex items-center gap-2">
                 <Globe className="h-4 w-4" />
                 Company Website
               </Label>
-              <Input
+              <Input id="settings-company-website"
                 value={brokerageWebsite}
                 onChange={(e) => setBrokerageWebsite(e.target.value)}
                 placeholder="https://yourcompany.com"
               />
             </div>
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="settings-company-phone" className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
                 Company Phone
               </Label>
-              <Input
+              <Input id="settings-company-phone"
                 value={brokeragePhone}
                 onChange={(e) => setBrokeragePhone(e.target.value)}
                 placeholder="(555) 123-4567"
@@ -874,22 +875,22 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="settings-instagram" className="flex items-center gap-2">
                 <Instagram className="h-4 w-4" />
                 Instagram
               </Label>
-              <Input
+              <Input id="settings-instagram"
                 value={instagramUrl}
                 onChange={(e) => setInstagramUrl(e.target.value)}
                 placeholder="https://instagram.com/yourhandle"
               />
             </div>
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="settings-linkedin" className="flex items-center gap-2">
                 <Linkedin className="h-4 w-4" />
                 LinkedIn
               </Label>
-              <Input
+              <Input id="settings-linkedin"
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
                 placeholder="https://linkedin.com/in/yourprofile"
@@ -897,24 +898,24 @@ export default function SettingsPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Twitter / X</Label>
-                <Input
+                <Label htmlFor="settings-twitter-x">Twitter / X</Label>
+                <Input id="settings-twitter-x"
                   value={twitterUrl}
                   onChange={(e) => setTwitterUrl(e.target.value)}
                   placeholder="https://x.com/you"
                 />
               </div>
               <div className="space-y-2">
-                <Label>Facebook</Label>
-                <Input
+                <Label htmlFor="settings-facebook">Facebook</Label>
+                <Input id="settings-facebook"
                   value={facebookUrl}
                   onChange={(e) => setFacebookUrl(e.target.value)}
                   placeholder="https://facebook.com/you"
                 />
               </div>
               <div className="space-y-2">
-                <Label>TikTok</Label>
-                <Input
+                <Label htmlFor="settings-tiktok">TikTok</Label>
+                <Input id="settings-tiktok"
                   value={tiktokUrl}
                   onChange={(e) => setTiktokUrl(e.target.value)}
                   placeholder="https://tiktok.com/@you"
@@ -997,9 +998,10 @@ export default function SettingsPage() {
                       type="button"
                       variant="ghost"
                       size="sm"
+                      aria-label="Remove license"
                       onClick={() => handleDeleteLicense(license.id)}
                     >
-                      <X className="h-4 w-4" />
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </div>
                 ))}
@@ -1007,12 +1009,12 @@ export default function SettingsPage() {
                 {showAddLicense ? (
                   <div className="rounded-md border p-4 space-y-3">
                     <div className="space-y-2">
-                      <Label>License Name</Label>
+                      <Label htmlFor="settings-license-name">License Name</Label>
                       <Select
                         value={newLicenseName}
                         onValueChange={setNewLicenseName}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="settings-license-name">
                           <SelectValue placeholder="Select a license type..." />
                         </SelectTrigger>
                         <SelectContent>
@@ -1027,8 +1029,8 @@ export default function SettingsPage() {
 
                     {newLicenseName === "Other" && (
                       <div className="space-y-2">
-                        <Label>License Name (specify)</Label>
-                        <Input
+                        <Label htmlFor="settings-license-name-specify">License Name (specify)</Label>
+                        <Input id="settings-license-name-specify"
                           value={newLicenseCustomName}
                           onChange={(e) =>
                             setNewLicenseCustomName(e.target.value)
@@ -1039,8 +1041,8 @@ export default function SettingsPage() {
                     )}
 
                     <div className="space-y-2">
-                      <Label>License Number (optional)</Label>
-                      <Input
+                      <Label htmlFor="settings-license-number">License Number (optional)</Label>
+                      <Input id="settings-license-number"
                         value={newLicenseNumber}
                         onChange={(e) => setNewLicenseNumber(e.target.value)}
                         placeholder="e.g. 10401234567"
@@ -1152,10 +1154,10 @@ export default function SettingsPage() {
             {ownsBusiness && (
               <div className="space-y-4 pt-2">
                 <div className="space-y-2">
-                  <Label>
+                  <Label htmlFor="settings-business-name">
                     Business Name <span className="text-destructive">*</span>
                   </Label>
-                  <Input
+                  <Input id="settings-business-name"
                     value={businessData.name}
                     onChange={(e) =>
                       setBusinessData((prev) => ({
@@ -1167,8 +1169,8 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Business Address</Label>
-                  <Input
+                  <Label htmlFor="settings-business-address">Business Address</Label>
+                  <Input id="settings-business-address"
                     value={businessData.address}
                     onChange={(e) =>
                       setBusinessData((prev) => ({
@@ -1181,8 +1183,8 @@ export default function SettingsPage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Number of Employees</Label>
-                    <Input
+                    <Label htmlFor="settings-number-of-employees">Number of Employees</Label>
+                    <Input id="settings-number-of-employees"
                       type="number"
                       min="0"
                       value={businessData.employees}
@@ -1196,8 +1198,8 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Annual Revenue ($)</Label>
-                    <Input
+                    <Label htmlFor="settings-annual-revenue">Annual Revenue ($)</Label>
+                    <Input id="settings-annual-revenue"
                       type="number"
                       min="0"
                       value={businessData.revenue}
@@ -1211,8 +1213,8 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Years in Operation</Label>
-                    <Input
+                    <Label htmlFor="settings-years-in-operation">Years in Operation</Label>
+                    <Input id="settings-years-in-operation"
                       type="number"
                       min="0"
                       value={businessData.yearsInOperation}
@@ -1277,8 +1279,8 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Min Price</Label>
-                <Input
+                <Label htmlFor="settings-min-price">Min Price</Label>
+                <Input id="settings-min-price"
                   type="number"
                   value={buyBoxPriceMin}
                   onChange={(e) => setBuyBoxPriceMin(e.target.value)}
@@ -1286,8 +1288,8 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Max Price</Label>
-                <Input
+                <Label htmlFor="settings-max-price">Max Price</Label>
+                <Input id="settings-max-price"
                   type="number"
                   value={buyBoxPriceMax}
                   onChange={(e) => setBuyBoxPriceMax(e.target.value)}
@@ -1298,8 +1300,8 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Min Revenue</Label>
-                <Input
+                <Label htmlFor="settings-min-revenue">Min Revenue</Label>
+                <Input id="settings-min-revenue"
                   type="number"
                   value={buyBoxRevenueMin}
                   onChange={(e) => setBuyBoxRevenueMin(e.target.value)}
@@ -1307,8 +1309,8 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Max Revenue</Label>
-                <Input
+                <Label htmlFor="settings-max-revenue">Max Revenue</Label>
+                <Input id="settings-max-revenue"
                   type="number"
                   value={buyBoxRevenueMax}
                   onChange={(e) => setBuyBoxRevenueMax(e.target.value)}
@@ -1350,16 +1352,16 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Current Password</Label>
-              <Input
+              <Label htmlFor="settings-current-password">Current Password</Label>
+              <Input id="settings-current-password"
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label>New Password</Label>
-              <Input
+              <Label htmlFor="settings-new-password">New Password</Label>
+              <Input id="settings-new-password"
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -1385,8 +1387,8 @@ export default function SettingsPage() {
               )}
             </div>
             <div className="space-y-2">
-              <Label>Confirm New Password</Label>
-              <Input
+              <Label htmlFor="settings-confirm-new-password">Confirm New Password</Label>
+              <Input id="settings-confirm-new-password"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -1474,6 +1476,7 @@ export default function SettingsPage() {
             </DialogDescription>
           </DialogHeader>
           <Input
+            aria-label="Type DELETE to confirm account deletion"
             value={deleteConfirm}
             onChange={(e) => setDeleteConfirm(e.target.value)}
             placeholder='Type "DELETE" to confirm'
@@ -1504,8 +1507,8 @@ export default function SettingsPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Client Email (optional)</Label>
-              <Input
+              <Label htmlFor="settings-client-email">Client Email (optional)</Label>
+              <Input id="settings-client-email"
                 type="email"
                 value={reviewEmail}
                 onChange={(e) => setReviewEmail(e.target.value)}

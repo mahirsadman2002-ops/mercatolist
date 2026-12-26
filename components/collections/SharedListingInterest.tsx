@@ -77,7 +77,7 @@ export function SharedListingInterest({
             ? "bg-emerald-100 border-emerald-300 text-emerald-600"
             : "bg-white border-border/60 text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200"
         }`}
-        title="Interested"
+        title="Interested" aria-label="Interested"
       >
         <ThumbsUp className="size-3.5" />
       </button>
@@ -94,7 +94,7 @@ export function SharedListingInterest({
             ? "bg-red-100 border-red-300 text-red-600"
             : "bg-white border-border/60 text-muted-foreground hover:bg-red-50 hover:text-red-600 hover:border-red-200"
         }`}
-        title="Not interested"
+        title="Not interested" aria-label="Not interested"
       >
         <ThumbsDown className="size-3.5" />
       </button>

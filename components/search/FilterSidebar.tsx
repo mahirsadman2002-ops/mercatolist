@@ -180,6 +180,7 @@ export function FilterSidebar({
           <div className="relative">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              aria-label="Search keywords"
               placeholder="Search keywords..."
               value={filters.keyword || ""}
               onChange={(e) =>
@@ -256,6 +257,7 @@ export function FilterSidebar({
             <AccordionContent>
               <div className="space-y-3">
                 <Input
+                  aria-label="Search neighborhoods"
                   placeholder="Search neighborhoods..."
                   value={neighborhoodSearch}
                   onChange={(e) => setNeighborhoodSearch(e.target.value)}
@@ -310,6 +312,7 @@ export function FilterSidebar({
                   <Input
                     type="number"
                     placeholder="Min"
+                    aria-label="Minimum asking price"
                     value={filters.priceMin || ""}
                     onChange={(e) =>
                       updateFilterDebounced("priceMin", e.target.value)
@@ -320,6 +323,7 @@ export function FilterSidebar({
                   <Input
                     type="number"
                     placeholder="Max"
+                    aria-label="Maximum asking price"
                     value={filters.priceMax || ""}
                     onChange={(e) =>
                       updateFilterDebounced("priceMax", e.target.value)
@@ -373,6 +377,7 @@ export function FilterSidebar({
                   <Input
                     type="number"
                     placeholder="Min"
+                    aria-label="Minimum annual revenue"
                     value={filters.revenueMin || ""}
                     onChange={(e) =>
                       updateFilterDebounced("revenueMin", e.target.value)
@@ -383,6 +388,7 @@ export function FilterSidebar({
                   <Input
                     type="number"
                     placeholder="Max"
+                    aria-label="Maximum annual revenue"
                     value={filters.revenueMax || ""}
                     onChange={(e) =>
                       updateFilterDebounced("revenueMax", e.target.value)

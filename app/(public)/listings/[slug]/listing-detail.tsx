@@ -610,7 +610,7 @@ export async function ListingDetailView({
                     <Link
                       href={`/listings/${prevSlug}?collectionId=${collectionId}&position=${position - 1}&total=${total}`}
                       className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-amber-600 bg-amber-500/50 text-amber-950 hover:bg-amber-500 transition-colors"
-                      title="Previous listing"
+                      title="Previous listing" aria-label="Previous listing"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Link>
@@ -626,7 +626,7 @@ export async function ListingDetailView({
                     <Link
                       href={`/listings/${nextSlug}?collectionId=${collectionId}&position=${position + 1}&total=${total}`}
                       className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-amber-600 bg-amber-500/50 text-amber-950 hover:bg-amber-500 transition-colors"
-                      title="Next listing"
+                      title="Next listing" aria-label="Next listing"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Link>

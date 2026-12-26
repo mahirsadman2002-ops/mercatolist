@@ -109,8 +109,9 @@ export function CollectionCard({
                   variant="secondary"
                   size="icon"
                   className="h-7 w-7 bg-white/90 backdrop-blur-sm shadow-sm"
+                  aria-label="Collection actions"
                 >
-                  <MoreHorizontal className="size-3.5" />
+                  <MoreHorizontal className="size-3.5" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">

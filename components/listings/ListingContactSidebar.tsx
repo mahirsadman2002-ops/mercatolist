@@ -1236,6 +1236,7 @@ export function ListingContactSidebar({
               <div className="mt-2 flex items-center gap-2">
                 <Input
                   readOnly
+                  aria-label="Private listing link"
                   value={ghostShareUrl}
                   className="h-7 text-xs"
                   onClick={(e) => (e.target as HTMLInputElement).select()}
@@ -1243,6 +1244,7 @@ export function ListingContactSidebar({
                 <Button
                   variant="outline"
                   size="xs"
+                  aria-label="Copy private link"
                   onClick={() => {
                     navigator.clipboard.writeText(ghostShareUrl);
                     toast.success("Private link copied!");
@@ -1440,6 +1442,7 @@ export function ListingContactSidebar({
                           key={collection.id}
                           type="button"
                           className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent disabled:opacity-50"
+                          aria-pressed={isIn}
                           onClick={() => handleToggleCollection(collection)}
                           disabled={isToggling}
                         >
@@ -1450,6 +1453,7 @@ export function ListingContactSidebar({
                               checked={isIn}
                               className="pointer-events-none"
                               tabIndex={-1}
+                              aria-hidden="true"
                             />
                           )}
                           <span className="truncate">{collection.name}</span>
@@ -1463,6 +1467,7 @@ export function ListingContactSidebar({
                   {showCreateInput ? (
                     <div className="flex items-center gap-1.5">
                       <Input
+                        aria-label="Collection name"
                         placeholder="Collection name"
                         value={newCollectionName}
                         onChange={(e) => setNewCollectionName(e.target.value)}
@@ -1535,6 +1540,7 @@ export function ListingContactSidebar({
                 {showAddClient && (
                   <div className="space-y-2 border-t bg-muted/30 p-3">
                     <Input
+                      aria-label="Client name"
                       value={newClientName}
                       onChange={(e) => setNewClientName(e.target.value)}
                       placeholder="Client name"
@@ -1542,6 +1548,7 @@ export function ListingContactSidebar({
                     />
                     <Input
                       type="email"
+                      aria-label="Client email"
                       value={newClientEmail}
                       onChange={(e) => setNewClientEmail(e.target.value)}
                       placeholder="client@email.com"
@@ -1573,6 +1580,7 @@ export function ListingContactSidebar({
                     <div className="relative">
                       <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                       <Input
+                        aria-label="Search clients"
                         value={clientSearch}
                         onChange={(e) => setClientSearch(e.target.value)}
                         placeholder="Search clients…"

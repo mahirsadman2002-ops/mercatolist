@@ -1547,6 +1547,7 @@ function StepPhotos({
           type="file"
           accept="image/*,.heic,.heif"
           multiple
+          aria-label="Upload listing photos"
           className="hidden"
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) {
